@@ -611,6 +611,23 @@ function fit(s, pt, minPt, maxW, bold) {
   let t = s; while (t.length > 1 && textW(t + '…', pt, bold) > maxW) t = t.slice(0, -1);
   return { s: t + '…', pt };
 }
+// Split s into 2 lines at the break that makes the longer line as short as possible (after a comma if byComma)
+function split2(s, pt, bold, byComma) {
+  const re = byComma && s.includes(',') ? /,\s*/g : /\s+/g;
+  let best = null, m;
+  while ((m = re.exec(s))) {
+    const a = s.slice(0, m.index + (byComma ? 1 : 0)).trim(), b = s.slice(m.index + m[0].length).trim();
+    if (!a || !b) continue;
+    const w = Math.max(textW(a, pt, bold), textW(b, pt, bold));
+    if (!best || w < best.w) best = { w, lines: [a, b] };
+  }
+  return best ? best.lines : [s];
+}
+// Fit several lines of the same item with ONE font size (the smallest that every line needs)
+function fitLines(lines, pt, minPt, maxW, bold) {
+  const p = Math.min(...lines.map(l => fit(l, pt, minPt, maxW, bold).pt));
+  return { lines: lines.map(l => fit(l, p, p, maxW, bold).s), pt: p };
+}
 const logoMeta = {};
 function ensureLogoMeta(url) {
   if (!url || logoMeta[url]) return;
@@ -657,15 +674,20 @@ function layoutCard(n, src) {
   let y = pad + 0.5;
   const hw = W - x0 - pad - Math.max(hasQR ? q + 2.6 : 0, lw ? lw + 2 : 0);
   const full = [show('name') ? d.name.trim() : '', show('family_name') ? d.family_name.trim() : ''].filter(Boolean).join(' ');
-  const head = (s, pt, min, bold, color, gap) => {
-    const f = fit(s, pt, min, hw, bold);
-    items.push({ t: 'text', x: x0, y, s: f.s, pt: f.pt, bold, color });
+  // a header item that does not fit at 85% of its size goes on 2 lines, both with the same font size
+  const head = (s, pt, min, bold, color, gap, wrap) => {
+    const one = textW(s, Math.max(min, pt * 0.85), bold) <= hw;
+    const f = fitLines(wrap && !one ? split2(s, pt, bold, false) : [s], pt, min, hw, bold);
+    f.lines.forEach((line, i) => {
+      if (i) y += f.pt * PT * 1.15;
+      items.push({ t: 'text', x: x0, y, s: line, pt: f.pt, bold, color });
+    });
     y += f.pt * PT * gap;
   };
-  if (full) head(full, 11, 7, true, C.text, 1.35);
-  if (show('job_title')) head(d.job_title.trim(), 7, 5, false, C.accent, 1.35);
-  if (show('employer')) head(d.employer.trim(), 6.8, 4.8, true, C.text, 1.3);
-  if (show('employer_2')) head(d.employer_2.trim(), 6.3, 4.6, false, C.muted, 1.3);
+  if (full) head(full, 11, 7, true, C.text, 1.35, true);
+  if (show('job_title')) head(d.job_title.trim(), 7, 5, false, C.accent, 1.35, true);
+  if (show('employer')) head(d.employer.trim(), 6.8, 4.8, true, C.text, 1.3, true);
+  if (show('employer_2')) head(d.employer_2.trim(), 6.3, 4.6, false, C.muted, 1.3, true);
   y += 0.6;
   items.push({ t: 'rect', x: x0, y, w: 12, h: 0.35, fill: C.accent });
   y += 1.6;
@@ -675,10 +697,9 @@ function layoutCard(n, src) {
   for (const k of CONTACT_KEYS) {
     if (!show(k)) continue;
     const s = display(k, d[k]);
-    if (k === 'address' && textW(s, 5.2, false) > cw - 4 && s.includes(',')) {
-      const parts = s.split(','), mid = Math.ceil(parts.length / 2);
-      rows.push({ k, lines: [parts.slice(0, mid).join(',').trim() + ',', parts.slice(mid).join(',').trim()] });
-    } else rows.push({ k, lines: [s] });
+    // only the address may wrap (e-mails, phones and links stay on one line)
+    if (k === 'address' && textW(s, 5.2, false) > cw - 4 && /[\s,]/.test(s.trim())) rows.push({ k, lines: split2(s, 5.2, false, true) });
+    else rows.push({ k, lines: [s] });
   }
   const nLines = rows.reduce((a, r) => a + r.lines.length, 0);
   if (nLines) {
@@ -688,10 +709,10 @@ function layoutCard(n, src) {
     const is = Math.min(2.6, rowH * 0.78);
     const tx = x0 + is + 1.4;
     for (const r of rows) {
-      r.lines.forEach((line, i) => {
+      const f = fitLines(r.lines, fpt, fpt * 0.72, cw - (tx - x0), false); // same size on every line of the row
+      f.lines.forEach((line, i) => {
         if (i === 0) items.push({ t: 'icon', cls: ICON[r.k], x: x0, y: y + (rowH - is) / 2, s: is, color: C.accent });
-        const f = fit(line, fpt, fpt * 0.72, cw - (tx - x0), false);
-        items.push({ t: 'text', x: tx, y: y + (rowH - f.pt * PT) / 2, s: f.s, pt: f.pt, bold: false, color: C.text });
+        items.push({ t: 'text', x: tx, y: y + (rowH - f.pt * PT) / 2, s: line, pt: f.pt, bold: false, color: C.text });
         y += rowH;
       });
     }
