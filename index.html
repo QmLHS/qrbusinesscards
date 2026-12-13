@@ -36,6 +36,8 @@ a { color: var(--accent); }
 header.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 header.top h1 { margin: 0; font-size: 1.35rem; display: flex; gap: .5rem; align-items: center; }
 header.top h1 i { color: var(--accent); }
+header.top .lablogo { height: 44px; width: auto; }
+@media (max-width: 760px) { header.top .lablogo { height: 32px; } }
 header.top h1 .beta { font-size: .8rem; font-weight: 600; color: var(--muted); }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ctl { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
@@ -80,7 +82,8 @@ header.top h1 .beta { font-size: .8rem; font-weight: 600; color: var(--muted); }
 .fhead h3 { margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 6px; flex: 1 1 auto; }
 .fheads { margin-bottom: 2px; align-items: end; }
 .fheads .cell span { font-size: .72rem; line-height: 1.15; color: var(--muted); text-align: center; font-weight: 600; }
-.fcolor { margin-bottom: 12px; }
+.fcolor { margin-bottom: 6px; }
+.fsec { margin: 14px 0 6px; } .fsec h4 { margin: 0; font-size: .9rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 3px; }
 .fswitch { margin-bottom: 8px; }
 .no2 .fswitch .sp1 { display: none; }
 .no2 .fswitch .print2bar { grid-column: 2; padding-left: 0; }
@@ -101,7 +104,7 @@ header.top h1 .beta { font-size: .8rem; font-weight: 600; color: var(--muted); }
   .frow > .del { grid-column: 3; grid-row: 1 / span 2; }
   .cell { grid-template-columns: 16px minmax(0,1fr) auto 40px 40px; }
   .cell .sb { display: block; font-size: .7rem; font-weight: 700; color: var(--accent); text-align: center; }
-  .fheads .c2 { display: none !important; }
+  .fheads .c2, .fsec .c2 { display: none !important; }
   .fswitch .sp1 { display: none; }
   .fswitch .print2bar { grid-column: 2; padding-left: 0; }
   .fcolor .swatchlbl { flex-basis: 100%; order: -1; font-size: .82rem; }
@@ -222,6 +225,7 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 10p
 <div class="wrap">
   <header class="top">
     <h1><i class="fa-solid fa-qrcode" aria-hidden="true"></i> QR Code Business Card Maker <span class="beta">(Beta)</span></h1>
+    <img class="lablogo" src="img/qmlhs.png" alt="QmLHS Lab">
   </header>
   <nav class="stepnav" id="stepNav" aria-label="Sections"></nav>
 
@@ -269,11 +273,11 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 10p
         <span id="print2On" data-i18n="print2On"></span>
       </div>
     </div>
-    <div class="frow fcolor">
-      <span class="ficon" data-i18n-title="color"><i class="fa-solid fa-fill-drip" aria-hidden="true"></i></span>
-      <div class="c1" id="color1"></div>
+    <div class="frow fsec">
       <span></span>
-      <div class="c2" id="color2"></div>
+      <div class="c1"><h4 data-i18n="dataSection"></h4></div>
+      <span></span>
+      <div class="c2"><h4 data-i18n="dataSection"></h4></div>
     </div>
     <div class="frow fheads">
       <span></span>
@@ -285,6 +289,36 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 10p
     <div class="addrow">
       <select id="addSel" aria-label="Field to add"></select>
       <button class="btn" id="addBtn"><i class="fa-solid fa-plus"></i> <span data-i18n="addBtn"></span></button>
+    </div>
+    <div class="frow fsec">
+      <span></span>
+      <div class="c1"><h4 data-i18n="colorSection"></h4></div>
+      <span></span>
+      <div class="c2"><h4 data-i18n="colorSection"></h4></div>
+    </div>
+    <div class="frow fcolor">
+      <span class="ficon" data-i18n-title="color"><i class="fa-solid fa-fill-drip" aria-hidden="true"></i></span>
+      <div class="c1" id="color1"></div>
+      <span></span>
+      <div class="c2" id="color2"></div>
+    </div>
+    <div class="frow fcolor">
+      <span class="ficon" data-i18n-title="iconColor"><i class="fa-solid fa-icons" aria-hidden="true"></i></span>
+      <div class="c1" id="iconColor1"></div>
+      <span></span>
+      <div class="c2" id="iconColor2"></div>
+    </div>
+    <div class="frow fcolor">
+      <span class="ficon" data-i18n-title="roleColor"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></span>
+      <div class="c1" id="roleColor1"></div>
+      <span></span>
+      <div class="c2" id="roleColor2"></div>
+    </div>
+    <div class="frow fcolor">
+      <span class="ficon" data-i18n-title="textColor"><i class="fa-solid fa-font" aria-hidden="true"></i></span>
+      <div class="c1" id="textColor1"></div>
+      <span></span>
+      <div class="c2" id="textColor2"></div>
     </div>
   </section>
 
@@ -322,7 +356,7 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 10p
       <a class="btn" id="lnkMail" href="#" data-i18n-title="shareMailTitle"><i class="fa-solid fa-envelope"></i> E-mail</a>
       <a class="btn" id="lnkWA" href="#" target="_blank" rel="noopener" data-i18n-title="shareWATitle"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
       <a class="btn" id="lnkTG" href="#" target="_blank" rel="noopener" data-i18n-title="shareTGTitle"><i class="fa-brands fa-telegram"></i> Telegram</a>
-      <span class="hint" id="shareNote" style="margin:0"></span>
+
     </div>
   </section>
 
@@ -342,7 +376,6 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 10p
   <footer>© Mirko Cesarini · <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a><br><span data-i18n="thanks"></span></footer>
 </div>
 </div>
-<input type="file" id="fileLogo" accept="image/*" hidden>
 <div id="toast" role="status"></div>
 
 <script>
@@ -382,6 +415,7 @@ const THEMES = {
   light: { bg: '#ffffff', text: '#1d2330', muted: '#5b6475', accent: '#0a6c8f' },
 };
 const PT = 25.4 / 72; // mm per point
+const TEXT_COLORS = ['icon_color', 'role_color', 'text_color']; // per-side colours of icons, job title and text
 const DEFAULT_BAR = '#ffd400'; // yellow left side of the card
 // Address of this page, used to build the data links (?d=...). Set it once here when the site moves.
 const APP_BASE_URL = 'https://qmlhs.github.io/qrbusinesscards/';
@@ -430,8 +464,9 @@ function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTi
 function defaultState() {
   return {
     app: 'business-card-maker',
-    version: 1,
-    settings: { card_size: 'eu', paper: 'a4', theme: 'light', bar_color: DEFAULT_BAR },
+    version: 2, // 2 = summary JSON: visibility lists only switches that are off (absent = on, on both sides)
+    // colours of side 1; null = the theme's colour
+    settings: { card_size: 'eu', paper: 'a4', theme: 'light', bar_color: DEFAULT_BAR, icon_color: null, role_color: null, text_color: null },
     side_1: {
       language: 'it',
       // the keys present here are the fields of the card (both sides), shown in FIELDS order
@@ -443,6 +478,7 @@ function defaultState() {
       language: 'en',
       printed: true,          // false = single-sided card (side 2 data is kept)
       bar_color: DEFAULT_BAR, // left-bar colour of side 2
+      icon_color: null, role_color: null, text_color: null, // null = same as side 1
       overrides: {},          // only values differing from side 1
       visibility: {},         // only print/vcard flags differing from side 1
     },
@@ -457,13 +493,15 @@ function normalize(o) {
   if (['a4', 'letter'].includes(st.paper)) s.settings.paper = st.paper;
   if (THEMES[st.theme]) s.settings.theme = st.theme;
   if (isHex(st.bar_color)) s.settings.bar_color = st.bar_color.toLowerCase();
+  for (const c of TEXT_COLORS) s.settings[c] = isHex(st[c]) ? st[c].toLowerCase() : null;
+  const noImg = v => /^\s*data:/i.test(v) ? '' : v; // logos are URLs only: embedded images are never kept
   const s1 = o.side_1 || {};
   if (LANGS[s1.language]) s.side_1.language = s1.language;
   const hasFields = s1.fields && typeof s1.fields === 'object' && !Array.isArray(s1.fields);
   const active = hasFields ? KEYS.filter(k => hasOwn(s1.fields, k)) : DEFAULT_KEYS;
   s.side_1.fields = {}; s.side_1.visibility = {};
   for (const k of active) {
-    s.side_1.fields[k] = hasFields && s1.fields[k] != null ? String(s1.fields[k]) : '';
+    s.side_1.fields[k] = hasFields && s1.fields[k] != null ? noImg(String(s1.fields[k])) : '';
     const v = s1.visibility && s1.visibility[k], r = defVis(k);
     if (v && typeof v === 'object') {
       if (typeof v.print === 'boolean') r.print = v.print;
@@ -476,14 +514,17 @@ function normalize(o) {
   if (LANGS[s2.language]) s.side_2.language = s2.language;
   if (typeof s2.printed === 'boolean') s.side_2.printed = s2.printed;
   s.side_2.bar_color = isHex(s2.bar_color) ? s2.bar_color.toLowerCase() : s.settings.bar_color;
+  for (const c of TEXT_COLORS) s.side_2[c] = isHex(s2[c]) && s2[c].toLowerCase() !== s.settings[c] ? s2[c].toLowerCase() : null;
+  // version 2: side 2 flags are absolute (absent = on); version 1: absent = same as side 1
+  const v2abs = Number(o.version) >= 2;
   for (const k of active) {
-    const v = s2.visibility && s2.visibility[k], r = {};
+    const v = s2.visibility && s2.visibility[k], r = v2abs ? { print: true, vcard: true } : {};
     if (v && typeof v === 'object') {
       if (typeof v.print === 'boolean') r.print = v.print;
       if (typeof v.vcard === 'boolean') r.vcard = v.vcard;
     }
     if (s2.overrides && typeof s2.overrides === 'object' && hasOwn(s2.overrides, k) && s2.overrides[k] != null) {
-      const val = String(s2.overrides[k]);
+      const val = noImg(String(s2.overrides[k]));
       if (val === '') { r.print = false; r.vcard = false; } // old format: "" = hidden on side 2
       else s.side_2.overrides[k] = val;
     }
@@ -511,6 +552,13 @@ function sideVis(n) {
                       : { ...state.side_1.visibility[k], ...(state.side_2.visibility[k] || {}) };
 }
 function barColor(n) { return n === 2 ? state.side_2.bar_color : state.settings.bar_color; }
+// Effective text colours of a side: side 1 = its own colour or the theme's; side 2 = its own or side 1's
+function sideColors(n) {
+  const C = THEMES[state.settings.theme], st = state.settings, s2 = state.side_2;
+  const c1 = { icon: st.icon_color || C.accent, role: st.role_color || C.accent, text: st.text_color || C.text };
+  if (n !== 2) return c1;
+  return { icon: s2.icon_color || c1.icon, role: s2.role_color || c1.role, text: s2.text_color || c1.text };
+}
 function sideLang(n) { return n === 1 ? state.side_1.language : state.side_2.language; }
 
 /* ------------------------------------------------------------------ */
@@ -641,7 +689,7 @@ function ensureLogoMeta(url) {
 function layoutCard(n, src) {
   const d = src ? src.data : sideData(n), vis = src ? src.vis : sideVis(n);
   const { w: W, h: H } = SIZES[state.settings.card_size];
-  const C = THEMES[state.settings.theme];
+  const C = THEMES[state.settings.theme], K = sideColors(src ? 1 : n);
   const show = k => (d[k] || '').trim() && vis(k).print;
   const items = [];
   items.push({ t: 'rect', x: 0, y: 0, w: W, h: H, fill: C.bg });
@@ -684,12 +732,12 @@ function layoutCard(n, src) {
     });
     y += f.pt * PT * gap;
   };
-  if (full) head(full, 11, 7, true, C.text, 1.35, true);
-  if (show('job_title')) head(d.job_title.trim(), 7, 5, false, C.accent, 1.35, true);
-  if (show('employer')) head(d.employer.trim(), 6.8, 4.8, true, C.text, 1.3, true);
+  if (full) head(full, 11, 7, true, K.text, 1.35, true);
+  if (show('job_title')) head(d.job_title.trim(), 7, 5, false, K.role, 1.35, true);
+  if (show('employer')) head(d.employer.trim(), 6.8, 4.8, true, K.text, 1.3, true);
   if (show('employer_2')) head(d.employer_2.trim(), 6.3, 4.6, false, C.muted, 1.3, true);
   y += 0.6;
-  items.push({ t: 'rect', x: x0, y, w: 12, h: 0.35, fill: C.accent });
+  items.push({ t: 'rect', x: x0, y, w: 12, h: 0.35, fill: K.role });
   y += 1.6;
   // contacts
   const cw = W - x0 - pad - (hasQR ? q + 2.6 : 0);
@@ -711,8 +759,8 @@ function layoutCard(n, src) {
     for (const r of rows) {
       const f = fitLines(r.lines, fpt, fpt * 0.72, cw - (tx - x0), false); // same size on every line of the row
       f.lines.forEach((line, i) => {
-        if (i === 0) items.push({ t: 'icon', cls: ICON[r.k], x: x0, y: y + (rowH - is) / 2, s: is, color: C.accent });
-        items.push({ t: 'text', x: tx, y: y + (rowH - f.pt * PT) / 2, s: line, pt: f.pt, bold: false, color: C.text });
+        if (i === 0) items.push({ t: 'icon', cls: ICON[r.k], x: x0, y: y + (rowH - is) / 2, s: is, color: K.icon });
+        items.push({ t: 'text', x: tx, y: y + (rowH - f.pt * PT) / 2, s: line, pt: f.pt, bold: false, color: K.text });
         y += rowH;
       });
     }
@@ -743,9 +791,6 @@ function togButton(kind, on, isOverride, onclick) {
   const t = UI_TEXT[uiLang][kind === 'print' ? 'colPrint' : 'colQR'];
   return el('button', { type: 'button', class: `ib tog ${on ? 'on' : 'off'} ${isOverride ? 'ovr' : ''}`, title: t, 'aria-pressed': on ? 'true' : 'false', 'aria-label': t, onclick },
     icon(on ? 'fa-solid fa-check' : 'fa-solid fa-xmark'));
-}
-function logoUploadButton(side) {
-  return el('button', { type: 'button', class: 'ib', title: 'Upload a logo image', 'aria-label': 'Upload a logo image', onclick: () => { ui.logoSide = side; $('#fileLogo').click(); } }, icon('fa-solid fa-upload'));
 }
 // Dashed strike-through over the text of an input: one line = excluded from print or QR, two = from both
 function setStrike(input, n) {
@@ -815,7 +860,7 @@ function renderFields() {
       inputmode: k === 'email' ? 'email' : (k.endsWith('_number') ? 'tel' : (URL_KEYS.includes(k) || k === 'logo_url' ? 'url' : null)),
       autocomplete: { name: 'given-name', family_name: 'family-name', email: 'email', job_title: 'organization-title', employer: 'organization', address: 'street-address', mobile_number: 'tel', telephone_number: 'tel' }[k] || 'off' });
     in1.addEventListener('input', () => { f1[k] = in1.value; updateRow(k); onChange(1); });
-    const ops1 = el('div', { class: 'ops' }, k === 'logo_url' ? logoUploadButton(1) : null);
+    const ops1 = el('div', { class: 'ops' });
     const cell1 = el('div', { class: 'cell c1' }, el('span', { class: 'sb', text: '1' }), in1, ops1,
       togButton('print', vis1.print, false, () => { vis1.print = !vis1.print; renderFields(); onChange(1); }),
       k === 'logo_url' ? el('span') : togButton('vcard', vis1.vcard, false, () => { vis1.vcard = !vis1.vcard; renderFields(); onChange(1); }));
@@ -835,7 +880,7 @@ function renderFields() {
       in2.focus(); in2.select();
     } }, icon('fa-solid fa-pen'));
     const reset = el('button', { type: 'button', class: 'ib', title: 'Back to the side 1 value', 'aria-label': 'Back to the side 1 value', onclick: () => { delete ov[k]; delete v2[k]; renderFields(); onChange(2); } }, icon('fa-solid fa-rotate-left'));
-    const ops2 = el('div', { class: 'ops' }, k === 'logo_url' ? logoUploadButton(2) : null, pen, reset);
+    const ops2 = el('div', { class: 'ops' }, pen, reset);
     const cell2 = el('div', { class: 'cell c2' }, el('span', { class: 'sb', text: '2' }), in2, ops2,
       togButton('print', vis2.print, hasOwn(vo, 'print'), () => setVis('print')),
       k === 'logo_url' ? el('span') : togButton('vcard', vis2.vcard, hasOwn(vo, 'vcard'), () => setVis('vcard')));
@@ -877,9 +922,10 @@ function makeColorDropdown(root, o) { // o: { id, get(), own(), set(hex), reset(
   const chip = el('span', { class: 'chip' }), hex = el('code');
   const note = o.note ? el('span', { class: 'inhnote', 'data-i18n': 'sameAs1' }) : null;
   const pop = el('div', { class: 'colorpop', id: o.id + 'Pop', hidden: true });
-  const btn = el('button', { type: 'button', class: 'colorbtn', id: o.id + 'Btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': o.id + 'Pop', 'data-i18n-aria': 'color' },
+  const lk = typeof o.label === 'string' ? o.label : (o.key || 'color'); // UI_TEXT key of the label
+  const btn = el('button', { type: 'button', class: 'colorbtn', id: o.id + 'Btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': o.id + 'Pop', 'data-i18n-aria': lk },
     chip, hex, icon('fa-solid fa-chevron-down'));
-  const sw = el('div', { class: 'swatches', role: 'group', 'data-i18n-aria': 'color' }, ...BAR_SWATCHES.map(([h, name]) => el('button', {
+  const sw = el('div', { class: 'swatches', role: 'group', 'data-i18n-aria': lk }, ...BAR_SWATCHES.map(([h, name]) => el('button', {
     type: 'button', class: 'sw', style: `background:${h}`, title: name, 'aria-label': name, 'data-hex': h,
     onclick: () => { o.set(h); dd.close(true); },
   })));
@@ -888,7 +934,7 @@ function makeColorDropdown(root, o) { // o: { id, get(), own(), set(hex), reset(
   pop.append(sw, el('label', { class: 'custom' }, picker, ' ', el('span', { 'data-i18n': 'customColor' })));
   const reset = el('button', { type: 'button', class: 'ib', title: o.resetTitle, 'aria-label': o.resetTitle, onclick: () => o.reset() }, icon('fa-solid fa-rotate-left'));
   root.replaceChildren(el('div', { class: 'colorpick' }, el('div', { class: 'colordd' }, btn, pop), note,
-    o.label ? el('span', { class: 'swatchlbl', 'data-i18n': 'color' }) : null, reset));
+    o.label ? el('span', { class: 'swatchlbl', 'data-i18n': lk }) : null, reset));
   const dd = {
     open() { pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); (sw.querySelector('[aria-pressed="true"]') || sw.firstChild).focus(); },
     close(focusBtn) { if (pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus(); },
@@ -922,6 +968,22 @@ const BAR_DD2 = makeColorDropdown($('#color2'), {
   set: h => { state.side_2.bar_color = h; renderSettings(); onChange(2); },
   reset: () => { state.side_2.bar_color = state.settings.bar_color; renderSettings(); onChange(2); },
 });
+// Icon, job-title and text colours: side 1 resets to the theme colour, side 2 to side 1 (null = inherited)
+for (const [c, key, n1, n2] of [['icon_color', 'iconColor', '#iconColor1', '#iconColor2'], ['role_color', 'roleColor', '#roleColor1', '#roleColor2'], ['text_color', 'textColor', '#textColor1', '#textColor2']]) {
+  const part = c.replace('_color', '');
+  makeColorDropdown($(n1), {
+    id: key + '1', label: key, resetTitle: 'Default colour of the theme',
+    get: () => sideColors(1)[part], own: () => true,
+    set: h => { state.settings[c] = h; if (state.side_2[c] === h) state.side_2[c] = null; renderSettings(); onChange(0); },
+    reset: () => { state.settings[c] = null; renderSettings(); onChange(0); },
+  });
+  makeColorDropdown($(n2), {
+    id: key + '2', key, resetTitle: 'Same colour as side 1', note: true,
+    get: () => sideColors(2)[part], own: () => state.side_2[c] != null,
+    set: h => { state.side_2[c] = h === sideColors(1)[part] ? null : h; renderSettings(); onChange(2); },
+    reset: () => { state.side_2[c] = null; renderSettings(); onChange(2); },
+  });
+}
 document.addEventListener('click', e => { for (const d of COLOR_DDS) if (!d.contains(e.target)) d.close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') for (const d of COLOR_DDS) if (d.isOpen()) d.close(true); });
 function renderSettings() {
@@ -941,8 +1003,6 @@ const UI_TEXT = {
     prefExample: 'Example (fake data): it follows your size, theme and colour choices.',
     sameAs1: 'Same as side 1',
     shareSubject: 'Business card data',
-    shareNotice: 'This link encodes all the information you provided. Use this link to open the vCard input page and automatically fill it.',
-    shareLogoNote: 'The uploaded logo image is too large for a link and is left out: send the downloaded .json file to keep it.',
     linkLoaded: '✓ Data loaded from the link.',
     linkError: '✗ The link data could not be read: ',
     intro: 'This page lets you create business cards based on QR codes. Please, follow the instructions below to create your QR Code Business Card.',
@@ -993,16 +1053,21 @@ const UI_TEXT = {
     aboutTitle: 'About this Page and your Privacy',
     discLicence: 'This page is free software released under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.',
     shareMsgLabel: 'Your message (shown above the link)',
-    shareMsgDefault: 'Here is a free tool to create business cards with a QR code: would you like to try it?',
+    shareMsgDefault: 'I\'ve created a QR Code Business Card for you. Use the link below to access or modify it. All the information is only encoded on the link and is automatically loaded on the web site once you click on it, no information is stored on the server.',
     aboutText: '<p>A personal, non-commercial project by Mirko Cesarini. The code is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a> licence: the source code is this page itself.</p><ul><li><b>No data is collected.</b> Everything you type is processed in your browser and is never sent to a server. It is kept only in your browser’s local storage, so that you do not lose it; the “Clear all data” button deletes it.</li><li><b>No cookies, analytics or tracking</b> are used by this page.</li><li>The shared link and the printed QR codes contain your data: only the people you give them to can read it.</li><li>The page is hosted on GitHub Pages, whose servers log visitors’ IP addresses for security purposes. The libraries are loaded from the cdnjs network (Cloudflare), which also receives your IP address.</li></ul><p class="tm">QR Code is a registered trademark of DENSO WAVE INCORPORATED. Icons: Font Awesome Free (CC BY 4.0).</p>',
     thanks: 'I\'d like to thank Dario Pescini for his suggestions and the other people of the QmLHS Lab for their valuable support.',
+    dataSection: 'Data Section',
+    colorSection: 'Color Section',
+    iconColor: 'Colour of the icons',
+    roleColor: 'Colour of the job title',
+    textColor: 'Colour of the text',
+    shareFor: 'for',
+    sharePS: 'ps: you can create a QR Code Business Card using ',
   },
   it: {
     prefExample: 'Esempio (dati fittizi): segue le tue scelte di formato, tema e colore.',
     sameAs1: 'Come il lato 1',
     shareSubject: 'Dati del biglietto da visita',
-    shareNotice: 'Questo link contiene tutte le informazioni che hai inserito. Usa questo link per aprire la pagina di inserimento della vCard e compilarla automaticamente.',
-    shareLogoNote: 'L’immagine del logo caricata è troppo grande per un link e viene omessa: invia il file .json scaricato per conservarla.',
     linkLoaded: '✓ Dati caricati dal link.',
     linkError: '✗ Impossibile leggere i dati del link: ',
     intro: 'Questa pagina ti permette di creare biglietti da visita basati su codici QR. Segui le istruzioni qui sotto per creare il tuo biglietto da visita con codice QR.',
@@ -1053,16 +1118,21 @@ const UI_TEXT = {
     aboutTitle: 'Informazioni su questa pagina e sulla tua privacy',
     discLicence: 'Questa pagina è software libero rilasciato con la licenza <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.',
     shareMsgLabel: 'Il tuo messaggio (mostrato sopra il link)',
-    shareMsgDefault: 'Ecco uno strumento gratuito per creare biglietti da visita con codice QR: vuoi provarlo?',
+    shareMsgDefault: 'Ho creato per te un biglietto da visita con codice QR. Usa il link qui sotto per vederlo o modificarlo. Tutte le informazioni sono codificate solo nel link e vengono caricate automaticamente nel sito quando lo apri: nessuna informazione è conservata sul server.',
     aboutText: '<p>Un progetto personale e non commerciale di Mirko Cesarini. Il codice è software libero con licenza <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>: il codice sorgente è questa pagina stessa.</p><ul><li><b>Nessun dato viene raccolto.</b> Tutto ciò che scrivi è elaborato nel tuo browser e non viene mai inviato a un server. È conservato solo nella memoria locale del tuo browser, per non perderlo; il pulsante “Cancella tutti i dati” lo elimina.</li><li>Questa pagina <b>non usa cookie, statistiche o tracciamento</b>.</li><li>Il link condiviso e i codici QR stampati contengono i tuoi dati: possono leggerli solo le persone a cui li dai.</li><li>La pagina è ospitata su GitHub Pages, i cui server registrano gli indirizzi IP dei visitatori per motivi di sicurezza. Le librerie sono caricate dalla rete cdnjs (Cloudflare), che riceve anch’essa il tuo indirizzo IP.</li></ul><p class="tm">QR Code è un marchio registrato di DENSO WAVE INCORPORATED. Icone: Font Awesome Free (CC BY 4.0).</p>',
     thanks: 'Desidero ringraziare Dario Pescini per i suoi suggerimenti e le altre persone del QmLHS Lab per il loro prezioso supporto.',
+    dataSection: 'Sezione dati',
+    colorSection: 'Sezione colori',
+    iconColor: 'Colore delle icone',
+    roleColor: 'Colore del ruolo',
+    textColor: 'Colore del testo',
+    shareFor: 'per',
+    sharePS: 'ps: puoi creare un biglietto da visita con codice QR su ',
   },
   fr: {
     prefExample: 'Exemple (données fictives) : il suit vos choix de format, de thème et de couleur.',
     sameAs1: 'Comme le côté 1',
     shareSubject: 'Données de la carte de visite',
-    shareNotice: 'Ce lien contient toutes les informations que vous avez saisies. Utilisez ce lien pour ouvrir la page de saisie de la vCard et la remplir automatiquement.',
-    shareLogoNote: 'L’image du logo téléversée est trop grande pour un lien et elle est omise : envoyez le fichier .json téléchargé pour la conserver.',
     linkLoaded: '✓ Données chargées depuis le lien.',
     linkError: '✗ Impossible de lire les données du lien : ',
     intro: 'Cette page vous permet de créer des cartes de visite basées sur des codes QR. Suivez les instructions ci-dessous pour créer votre carte de visite à code QR.',
@@ -1113,16 +1183,21 @@ const UI_TEXT = {
     aboutTitle: 'À propos de cette page et de votre vie privée',
     discLicence: 'Cette page est un logiciel libre publié sous la licence <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.',
     shareMsgLabel: 'Votre message (affiché au-dessus du lien)',
-    shareMsgDefault: 'Voici un outil gratuit pour créer des cartes de visite avec un code QR : voulez-vous l’essayer ?',
+    shareMsgDefault: 'J’ai créé pour vous une carte de visite avec code QR. Utilisez le lien ci-dessous pour la consulter ou la modifier. Toutes les informations sont codées uniquement dans le lien et sont chargées automatiquement sur le site lorsque vous cliquez dessus : aucune information n’est conservée sur le serveur.',
     aboutText: '<p>Un projet personnel et non commercial de Mirko Cesarini. Le code est un logiciel libre sous licence <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a> : le code source est cette page elle-même.</p><ul><li><b>Aucune donnée n’est collectée.</b> Tout ce que vous saisissez est traité dans votre navigateur et n’est jamais envoyé à un serveur. Il est conservé uniquement dans le stockage local de votre navigateur, pour ne pas le perdre ; le bouton « Effacer toutes les données » le supprime.</li><li>Cette page <b>n’utilise ni cookies, ni statistiques, ni traçage</b>.</li><li>Le lien partagé et les codes QR imprimés contiennent vos données : seules les personnes à qui vous les donnez peuvent les lire.</li><li>La page est hébergée sur GitHub Pages, dont les serveurs enregistrent les adresses IP des visiteurs pour des raisons de sécurité. Les bibliothèques sont chargées depuis le réseau cdnjs (Cloudflare), qui reçoit aussi votre adresse IP.</li></ul><p class="tm">QR Code est une marque déposée de DENSO WAVE INCORPORATED. Icônes : Font Awesome Free (CC BY 4.0).</p>',
     thanks: 'Je tiens à remercier Dario Pescini pour ses suggestions et les autres membres du QmLHS Lab pour leur précieux soutien.',
+    dataSection: 'Section des données',
+    colorSection: 'Section des couleurs',
+    iconColor: 'Couleur des icônes',
+    roleColor: 'Couleur de la fonction',
+    textColor: 'Couleur du texte',
+    shareFor: 'pour',
+    sharePS: 'ps : vous pouvez créer une carte de visite avec code QR sur ',
   },
   es: {
     prefExample: 'Ejemplo (datos ficticios): sigue tus elecciones de tamaño, tema y color.',
     sameAs1: 'Igual que el lado 1',
     shareSubject: 'Datos de la tarjeta de visita',
-    shareNotice: 'Este enlace contiene toda la información que has introducido. Usa este enlace para abrir la página de introducción de la vCard y rellenarla automáticamente.',
-    shareLogoNote: 'La imagen del logo subida es demasiado grande para un enlace y se omite: envía el archivo .json descargado para conservarla.',
     linkLoaded: '✓ Datos cargados desde el enlace.',
     linkError: '✗ No se han podido leer los datos del enlace: ',
     intro: 'Esta página te permite crear tarjetas de visita basadas en códigos QR. Sigue las instrucciones de abajo para crear tu tarjeta de visita con código QR.',
@@ -1173,16 +1248,21 @@ const UI_TEXT = {
     aboutTitle: 'Acerca de esta página y de tu privacidad',
     discLicence: 'Esta página es software libre publicado con la licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.',
     shareMsgLabel: 'Tu mensaje (se muestra encima del enlace)',
-    shareMsgDefault: 'Aquí tienes una herramienta gratuita para crear tarjetas de visita con código QR: ¿quieres probarla?',
+    shareMsgDefault: 'He creado para ti una tarjeta de visita con código QR. Usa el enlace de abajo para verla o modificarla. Toda la información está codificada solo en el enlace y se carga automáticamente en el sitio cuando haces clic en él: no se guarda ninguna información en el servidor.',
     aboutText: '<p>Un proyecto personal y no comercial de Mirko Cesarini. El código es software libre con licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>: el código fuente es esta misma página.</p><ul><li><b>No se recoge ningún dato.</b> Todo lo que escribes se procesa en tu navegador y nunca se envía a un servidor. Solo se guarda en el almacenamiento local de tu navegador, para que no lo pierdas; el botón «Borrar todos los datos» lo elimina.</li><li>Esta página <b>no usa cookies, estadísticas ni seguimiento</b>.</li><li>El enlace compartido y los códigos QR impresos contienen tus datos: solo pueden leerlos las personas a las que se los des.</li><li>La página está alojada en GitHub Pages, cuyos servidores registran las direcciones IP de los visitantes por motivos de seguridad. Las bibliotecas se cargan desde la red cdnjs (Cloudflare), que también recibe tu dirección IP.</li></ul><p class="tm">QR Code es una marca registrada de DENSO WAVE INCORPORATED. Iconos: Font Awesome Free (CC BY 4.0).</p>',
     thanks: 'Quiero agradecer a Dario Pescini sus sugerencias y a las demás personas del QmLHS Lab su valioso apoyo.',
+    dataSection: 'Sección de datos',
+    colorSection: 'Sección de colores',
+    iconColor: 'Color de los iconos',
+    roleColor: 'Color del cargo',
+    textColor: 'Color del texto',
+    shareFor: 'para',
+    sharePS: 'pd: puedes crear una tarjeta de visita con código QR en ',
   },
   de: {
     prefExample: 'Beispiel (fiktive Daten): folgt Ihrer Auswahl von Format, Design und Farbe.',
     sameAs1: 'Wie Seite 1',
     shareSubject: 'Visitenkartendaten',
-    shareNotice: 'Dieser Link enthält alle Informationen, die Sie eingegeben haben. Öffnen Sie mit diesem Link die vCard-Eingabeseite, um sie automatisch auszufüllen.',
-    shareLogoNote: 'Das hochgeladene Logobild ist für einen Link zu groß und wird weggelassen: Senden Sie die heruntergeladene .json-Datei, um es zu behalten.',
     linkLoaded: '✓ Daten aus dem Link geladen.',
     linkError: '✗ Die Daten des Links konnten nicht gelesen werden: ',
     intro: 'Mit dieser Seite erstellen Sie Visitenkarten auf Basis von QR-Codes. Folgen Sie den Anweisungen unten, um Ihre QR-Code-Visitenkarte zu erstellen.',
@@ -1233,9 +1313,16 @@ const UI_TEXT = {
     aboutTitle: 'Über diese Seite und Ihre Privatsphäre',
     discLicence: 'Diese Seite ist freie Software unter der <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.',
     shareMsgLabel: 'Ihre Nachricht (wird über dem Link angezeigt)',
-    shareMsgDefault: 'Hier ist ein kostenloses Tool, um Visitenkarten mit QR-Code zu erstellen: Möchten Sie es ausprobieren?',
+    shareMsgDefault: 'Ich habe für Sie eine Visitenkarte mit QR-Code erstellt. Über den Link unten können Sie sie ansehen oder ändern. Alle Informationen sind nur im Link codiert und werden automatisch auf der Website geladen, sobald Sie darauf klicken: Auf dem Server werden keine Informationen gespeichert.',
     aboutText: '<p>Ein persönliches, nicht kommerzielles Projekt von Mirko Cesarini. Der Code ist freie Software unter der <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>: Der Quellcode ist diese Seite selbst.</p><ul><li><b>Es werden keine Daten erhoben.</b> Alles, was Sie eingeben, wird in Ihrem Browser verarbeitet und nie an einen Server gesendet. Es wird nur im lokalen Speicher Ihres Browsers aufbewahrt, damit es nicht verloren geht; die Schaltfläche „Alle Daten löschen“ entfernt es.</li><li>Diese Seite verwendet <b>keine Cookies, keine Statistik und kein Tracking</b>.</li><li>Der geteilte Link und die gedruckten QR-Codes enthalten Ihre Daten: Nur die Personen, denen Sie sie geben, können sie lesen.</li><li>Die Seite wird auf GitHub Pages gehostet, dessen Server die IP-Adressen der Besucher aus Sicherheitsgründen protokollieren. Die Bibliotheken werden aus dem cdnjs-Netz (Cloudflare) geladen, das ebenfalls Ihre IP-Adresse erhält.</li></ul><p class="tm">QR Code ist eine eingetragene Marke der DENSO WAVE INCORPORATED. Icons: Font Awesome Free (CC BY 4.0).</p>',
     thanks: 'Ich danke Dario Pescini für seine Anregungen und den anderen Mitgliedern des QmLHS Lab für ihre wertvolle Unterstützung.',
+    dataSection: 'Datenbereich',
+    colorSection: 'Farbbereich',
+    iconColor: 'Farbe der Symbole',
+    roleColor: 'Farbe der Funktion',
+    textColor: 'Farbe des Textes',
+    shareFor: 'für',
+    sharePS: 'PS: Sie können eine Visitenkarte mit QR-Code erstellen unter ',
   },
 };
 let uiLang = (() => {
@@ -1260,40 +1347,48 @@ function applyUILang() {
 /* JSON summary + sharing                                              */
 /* ------------------------------------------------------------------ */
 const ta = $('#json');
-function syncJSON(force) { if (force || document.activeElement !== ta) ta.value = JSON.stringify(state, null, 2); }
-function shareableJSON(minify) {
-  const c = JSON.parse(JSON.stringify(state));
-  const strip = o => { for (const k in o) { if (typeof o[k] === 'string' && o[k].startsWith('data:')) o[k] = '[embedded image omitted]'; else if (o[k] && typeof o[k] === 'object') strip(o[k]); } };
-  strip(c);
-  return minify ? JSON.stringify(c) : JSON.stringify(c, null, 2);
+// Summary JSON (textarea, download, PDF/HTML, data link, browser storage): every switch is assumed on, on both
+// sides; "visibility" lists only the switches that are off. Colours appear only when set.
+function summaryState(src = state) {
+  const c = JSON.parse(JSON.stringify(src));
+  c.version = 2;
+  const off = v => { const r = {}; if (!v.print) r.print = false; if (!v.vcard) r.vcard = false; return r; };
+  const vis = n => {
+    const r = {};
+    for (const k in src.side_1.fields) {
+      const v = n === 1 ? src.side_1.visibility[k] : { ...src.side_1.visibility[k], ...(src.side_2.visibility[k] || {}) };
+      const o = off(v); if (k === 'logo_url') delete o.vcard; // the logo is never in the QR code
+      if (Object.keys(o).length) r[k] = o;
+    }
+    return r;
+  };
+  c.side_1.visibility = vis(1); c.side_2.visibility = vis(2);
+  for (const k of TEXT_COLORS) { if (c.settings[k] == null) delete c.settings[k]; if (c.side_2[k] == null) delete c.side_2[k]; }
+  return c;
 }
+const stateJSON = pretty => JSON.stringify(summaryState(), null, pretty ? 2 : 0);
+function syncJSON(force) { if (force || document.activeElement !== ta) ta.value = stateJSON(true); }
+function shareableJSON(minify) { return stateJSON(!minify); }
 // ---- Data link: compact state -> deflate-raw -> base64url, as ?d=1.<data> ('0.' = not compressed) ----
 function compactState(src) {
-  const d = defaultState(), c = {};
-  let dropped = false;
-  const isImg = v => typeof v === 'string' && v.startsWith('data:');
+  const d = defaultState(), sum = summaryState(src), c = { version: 2 };
   const diff = (a, b) => { const r = {}; for (const k in a) if (a[k] !== b[k]) r[k] = a[k]; return r; };
   const put = (o, k, v) => { if (v && Object.keys(v).length) o[k] = v; };
-  put(c, 'settings', diff(src.settings, d.settings));
+  put(c, 'settings', diff(sum.settings, d.settings));
   const s1 = {};
-  if (src.side_1.language !== d.side_1.language) s1.language = src.side_1.language;
-  const f = {}; // every field of the card is kept (even empty): the keys say which fields exist
-  for (const k in src.side_1.fields) { const v = src.side_1.fields[k]; if (isImg(v)) { dropped = true; f[k] = ''; } else f[k] = v; }
-  s1.fields = f;
-  const vis = {};
-  for (const k in src.side_1.visibility) put(vis, k, diff(src.side_1.visibility[k], defVis(k)));
-  put(s1, 'visibility', vis);
+  if (sum.side_1.language !== d.side_1.language) s1.language = sum.side_1.language;
+  s1.fields = sum.side_1.fields; // every field of the card is kept (even empty): the keys say which fields exist
+  put(s1, 'visibility', sum.side_1.visibility);
   c.side_1 = s1;
   const s2 = {};
-  if (src.side_2.language !== d.side_2.language) s2.language = src.side_2.language;
-  if (!src.side_2.printed) s2.printed = false;
-  if (src.side_2.bar_color !== src.settings.bar_color) s2.bar_color = src.side_2.bar_color;
-  const ov = {};
-  for (const k in src.side_2.overrides) { const v = src.side_2.overrides[k]; if (isImg(v)) dropped = true; else ov[k] = v; }
-  put(s2, 'overrides', ov);
-  put(s2, 'visibility', JSON.parse(JSON.stringify(src.side_2.visibility)));
+  if (sum.side_2.language !== d.side_2.language) s2.language = sum.side_2.language;
+  if (!sum.side_2.printed) s2.printed = false;
+  if (sum.side_2.bar_color !== sum.settings.bar_color) s2.bar_color = sum.side_2.bar_color;
+  for (const k of TEXT_COLORS) if (sum.side_2[k]) s2[k] = sum.side_2[k];
+  put(s2, 'overrides', sum.side_2.overrides);
+  put(s2, 'visibility', sum.side_2.visibility);
   put(c, 'side_2', s2);
-  return { c, dropped };
+  return c;
 }
 function b64u(bytes) {
   let bin = '';
@@ -1308,12 +1403,12 @@ async function pipeBytes(bytes, stream) {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 }
 async function encodeStateParam(src) {
-  const { c, dropped } = compactState(src);
+  const c = compactState(src);
   const bytes = new TextEncoder().encode(JSON.stringify(c));
   if (typeof CompressionStream === 'function') {
-    try { return { code: '1.' + b64u(await pipeBytes(bytes, new CompressionStream('deflate-raw'))), dropped }; } catch (e) { /* fall back */ }
+    try { return '1.' + b64u(await pipeBytes(bytes, new CompressionStream('deflate-raw'))); } catch (e) { /* fall back */ }
   }
-  return { code: '0.' + b64u(bytes), dropped };
+  return '0.' + b64u(bytes);
 }
 async function decodeStateParam(str) {
   const m = /^([01])\.([A-Za-z0-9_-]+)$/.exec((str || '').trim());
@@ -1326,9 +1421,9 @@ async function decodeStateParam(str) {
   return normalize(JSON.parse(new TextDecoder().decode(bytes)));
 }
 async function buildDataLink() {
-  const { code, dropped } = await encodeStateParam(state);
+  const code = await encodeStateParam(state);
   const u = new URL(APP_BASE_URL); u.searchParams.set(URL_PARAM, code);
-  return { url: u.href, dropped };
+  return { url: u.href };
 }
 async function loadFromURL() {
   const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
@@ -1353,24 +1448,24 @@ function renderShareMsg() { const t = $('#shareMsg'); if (document.activeElement
 async function updateShare() {
   renderShareMsg();
   const seq = ++shareSeq;
-  const { url, dropped } = await buildDataLink();
+  const { url } = await buildDataLink();
   if (seq !== shareSeq) return; // a newer update is running
   const T = UI_TEXT[uiLang], f = state.side_1.fields;
   const who = [f.name, f.family_name].filter(Boolean).join(' ').trim();
-  const subject = T.shareSubject + (who ? ' – ' + who : '');
+  const subject = T.shareSubject + (who ? ' ' + T.shareFor + ' ' + who : '');
   const msg = shareMessage().trim(), pre = msg ? msg + '\n\n' : '';
-  const body = pre + T.shareNotice + '\n\n' + url;
+  const ps = T.sharePS + APP_BASE_URL;
+  const body = pre + url + '\n\n' + ps;
   $('#lnkMail').href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   $('#lnkWA').href = `https://wa.me/?text=${encodeURIComponent(subject + '\n\n' + body)}`;
-  $('#lnkTG').href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent((msg ? msg + '\n' : '') + T.shareNotice)}`;
-  $('#shareNote').textContent = dropped ? T.shareLogoNote : '';
+  $('#lnkTG').href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(pre + ps)}`;
 }
 function setStatus(msg, ok) { const s = $('#jsonStatus'); s.textContent = msg; s.className = 'status ' + (ok ? 'ok' : 'err'); }
 function applyJSONText(text, fromTextarea) {
   try {
     state = normalize(JSON.parse(text));
     renderSettings(); renderFields(); renderPreview(); updateShare();
-    storeSet('bcm-state', JSON.stringify(state));
+    storeSet('bcm-state', stateJSON());
     if (!fromTextarea) syncJSON(true);
     setStatus('✓ Valid JSON — forms updated.', true);
     return true;
@@ -1384,9 +1479,9 @@ ta.addEventListener('blur', () => { if (!$('#jsonStatus').classList.contains('er
 
 function onChange(side) {
   renderPreview(); syncJSON(); updateShare();
-  storeSet('bcm-state', JSON.stringify(state));
+  storeSet('bcm-state', stateJSON());
 }
-function renderAll() { renderSettings(); renderFields(); renderPreview(); syncJSON(true); updateShare(); storeSet('bcm-state', JSON.stringify(state)); }
+function renderAll() { renderSettings(); renderFields(); renderPreview(); syncJSON(true); updateShare(); storeSet('bcm-state', stateJSON()); }
 
 /* ------------------------------------------------------------------ */
 /* Event wiring                                                        */
@@ -1448,7 +1543,7 @@ $('#btnPaste').addEventListener('click', async () => {
   catch (e) { ta.focus(); ta.select(); toast('Clipboard access denied: paste with Ctrl/Cmd+V into the box.'); }
 });
 $('#btnDownload').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const blob = new Blob([stateJSON(true)], { type: 'application/json' });
   const a = el('a', { href: URL.createObjectURL(blob), download: fileBase() + '.json' });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
@@ -1458,24 +1553,6 @@ $('#fileJSON').addEventListener('change', e => {
   const r = new FileReader();
   r.onload = () => { ta.value = r.result; applyJSONText(r.result, true); };
   r.readAsText(f); e.target.value = '';
-});
-$('#fileLogo').addEventListener('change', e => {
-  const f = e.target.files[0]; if (!f) return;
-  const r = new FileReader();
-  r.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const max = 500, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * sc) || 1; c.height = Math.round(img.naturalHeight * sc) || 1;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      const url = c.toDataURL('image/png');
-      if (ui.logoSide === 2) { state.side_2.overrides.logo_url = url; renderFields(); onChange(2); }
-      else { state.side_1.fields.logo_url = url; renderFields(); onChange(1); }
-    };
-    img.onerror = () => toast('This file is not a readable image.');
-    img.src = r.result;
-  };
-  r.readAsDataURL(f); e.target.value = '';
 });
 function fileBase() {
   const f = state.side_1.fields;
@@ -1590,8 +1667,8 @@ async function reportData() {
     qrTooLong: `The data link (${dataURL.length} characters) is too long for a single QR code. Use the link above, the JSON on the next page or the downloaded .json file.`,
     p2Title: (who ? who + ' - ' : '') + 'Your Business Card Data',
     p2Intro: 'Keep this page. The link, its QR code and the JSON on the next page contain all the information of your business card: use them to edit the card later without re-entering the information from the beginning. Open the link or scan the QR code, or paste / upload the JSON in the Export / Import section of the QR Code Business Card Maker.',
-    p2Privacy: 'Your data is encoded only in the link below: the link is the only place where this information exists. The website does not keep any copy of your data or of the link.',
-    promo: 'Would you like to create a new business card for you or other people? Please, visit ',
+    p2Privacy: 'All the information is only encoded in the link below and is automatically loaded on the web site once you click on it (or scan its QR code); no information is stored on the server.',
+    promo: 'You can create a QR Code Business Card using ',
     appURL: APP_BASE_URL,
     jsonTitle: 'Business Card Data (JSON)',
     jsonText: 'The summary JSON with all the data of the card (both sides, print and QR code choices, colours and paper). Paste it into the Summary box of the QR Code Business Card Maker, or save it as a .json file and upload it there, to recreate and edit these cards.',
