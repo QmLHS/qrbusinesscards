@@ -1657,48 +1657,42 @@ async function reportData() {
   const colours = two && state.side_2.bar_color !== state.settings.bar_color ? `side colours ${state.settings.bar_color} / ${state.side_2.bar_color}` : `side colour ${state.settings.bar_color}`;
   return {
     who, two,
-    title: 'Business card' + (who ? ' - ' + who : ''),
+    title: (who ? who + ' - ' : '') + 'Business card',
     meta: `Generated ${new Date().toLocaleString()}  |  card ${SIZES[state.settings.card_size].label}${two ? '' : ' (single-sided)'}  |  paper ${state.settings.paper.toUpperCase()}  |  theme ${state.settings.theme}  |  ${colours}`,
     sideLabels: (two ? [1, 2] : [1]).map(n => `Side ${n} - ${LANGS[sideLang(n)].replace(/^\S+\s/, '')}`),
-    prettyJSON: shareableJSON(false), dataURL,
+    dataURL,
     jsonQR: makeQR(dataURL, ['M', 'L']),
-    linksTitle: 'Links',
-    linkText: 'Open this link, or scan the QR code below, to reopen the QR Code Business Card Maker with all the data of these cards already filled in.',
-    qrTooLong: `The data link (${dataURL.length} characters) is too long for a single QR code. Use the link above, the JSON on the next page or the downloaded .json file.`,
+    qrTooLong: `The data link (${dataURL.length} characters) is too long for a single QR code. Use the link above or the downloaded .json file.`,
     p2Title: (who ? who + ' - ' : '') + 'Your Business Card Data',
-    p2Intro: 'Keep this page. The link, its QR code and the JSON on the next page contain all the information of your business card: use them to edit the card later without re-entering the information from the beginning. Open the link or scan the QR code, or paste / upload the JSON in the Export / Import section of the QR Code Business Card Maker.',
+    p2Intro: 'Open the link, or scan the QR code to edit the card information. More import possibilities are available in the import section of ',
     p2Privacy: 'All the information is only encoded in the link below and is automatically loaded on the web site once you click on it (or scan its QR code); no information is stored on the server.',
-    promo: 'You can create a QR Code Business Card using ',
+    promo: 'You can create a new QR Code Business Card using ',
     appURL: APP_BASE_URL,
-    jsonTitle: 'Business Card Data (JSON)',
-    jsonText: 'The summary JSON with all the data of the card (both sides, print and QR code choices, colours and paper). Paste it into the Summary box of the QR Code Business Card Maker, or save it as a .json file and upload it there, to recreate and edit these cards.',
     sheetNote: two ? 'Cut along the solid marks, fold along the dashed line (side 1 | side 2), then glue.' : 'Cut along the solid marks.',
   };
 }
 function sheetGrid(PW, PH, W, H, two) {
   const sm = 10, pairW = two ? 2 * W : W;
-  const nc = Math.max(1, Math.floor((PW - 2 * sm) / pairW)), nr = Math.max(1, Math.floor((PH - 2 * sm) / H));
+  const nc = Math.max(1, Math.floor((PW - 2 * sm) / pairW)), nrAll = Math.max(1, Math.floor((PH - 2 * sm) / H));
+  // only the last SHEET_ROWS rows of the full centred grid are kept, in their place: the top of the page stays blank
+  const nr = Math.min(SHEET_ROWS, nrAll);
   const GW = nc * pairW, GH = nr * H;
-  return { nc, nr, pairW, GW, GH, gx: (PW - GW) / 2, gy: (PH - GH) / 2, mg: 1.5, ml: 6 };
+  return { nc, nr, pairW, GW, GH, gx: (PW - GW) / 2, gy: (PH - nrAll * H) / 2 + (nrAll - nr) * H, mg: 1.5, ml: 6 };
 }
+const SHEET_ROWS = 3;
 const PAPER = { a4: [210, 297], letter: [215.9, 279.4] };
-const QR_MAX_P1 = 110, QR_MAX_P2 = 80, QR_MIN = 40; // mm: the link QR codes are as large as the page allows
+const QR_MAX_P1 = 110, QR_MIN = 40; // mm: the link QR code is as large as the page allows
 
-// "Links" block of the PDF: title, explanation, clickable link, large QR code centred. Returns the new y.
-function pdfLinks(doc, R, m, y, PW, PH, qsMax) {
+// Data link block of the PDF: clickable link, large QR code centred. Returns the new y.
+function pdfLinks(doc, R, m, y, PW, PH, qsMax, reserve = 0) {
   const tw = PW - 2 * m;
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(20);
-  doc.text(R.linksTitle, m, y, { baseline: 'top' }); y += 6;
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(60);
-  const tl = doc.splitTextToSize(R.linkText, tw);
-  doc.text(tl, m, y, { baseline: 'top' }); y += tl.length * 8.5 * PT * 1.25 + 1.5;
   doc.setFont('courier', 'normal'); doc.setFontSize(7); doc.setTextColor(10, 90, 140);
   const ul = doc.splitTextToSize(R.dataURL, tw), uh = ul.length * 7 * PT * 1.2;
   doc.text(ul, m, y, { baseline: 'top' }); doc.link(m, y, tw, uh, { url: R.dataURL });
   y += uh + 4;
   const jq = R.jsonQR;
   if (jq && !jq.error) {
-    let qs = Math.min(qsMax, PH - m - y, tw);
+    let qs = Math.min(qsMax, PH - m - y - reserve, tw);
     if (qs < QR_MIN) { doc.addPage(); y = m; qs = Math.min(qsMax, PH - 2 * m, tw); }
     drawQRPDF(doc, jq, (PW - qs) / 2, y, qs);
     y += qs + 6;
@@ -1736,52 +1730,30 @@ async function generatePDF() {
     y += H + 7;
     doc.setFontSize(8); doc.setTextColor(60);
     R.sideLabels.forEach((t, i) => doc.text(t, xL + i * W + W / 2, y, { align: 'center', baseline: 'top' }));
-    y += 9;
-    pdfLinks(doc, R, m, y, PW, PH, QR_MAX_P1);
+    y += 8;
 
-    /* ---- Page 2: data to edit the card later: link, QR code, JSON ---- */
-    doc.addPage(); y = m;
-    doc.setTextColor(20); doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
-    doc.text(R.p2Title, m, y, { baseline: 'top' }); y += 7.5;
+    /* ---- Same page: data to edit the card later: link and its QR code ---- */
+    doc.setTextColor(20); doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+    doc.text(R.p2Title, m, y, { baseline: 'top' }); y += 6.5;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(40);
-    const il = doc.splitTextToSize(R.p2Intro, tw);
-    doc.text(il, m, y, { baseline: 'top' }); y += il.length * 9 * PT * 1.25 + 3;
+    const il = doc.splitTextToSize(R.p2Intro + R.appURL, tw), ilh = 9 * PT * 1.25;
+    doc.text(il, m, y, { baseline: 'top' });
+    doc.link(m, y + (il.length - 1) * ilh, tw, ilh, { url: R.appURL }); // the address ends the last line
+    y += il.length * ilh + 3;
     // privacy note in a light frame
     doc.setFontSize(8.5); doc.setTextColor(30);
     const pl = doc.splitTextToSize(R.p2Privacy, tw - 8), ph = pl.length * 8.5 * PT * 1.25 + 5;
     doc.setDrawColor(10, 108, 143); doc.setFillColor(232, 244, 248); doc.setLineWidth(0.3);
     doc.roundedRect(m, y, tw, ph, 1.5, 1.5, 'FD');
     doc.text(pl, m + 4, y + 2.5, { baseline: 'top' }); y += ph + 3;
-    y = pdfLinks(doc, R, m, y, PW, PH, QR_MAX_P2);
-    // invitation to create new cards, with the address of the site
+    // invitation to create new cards, with the address of the site (room reserved below the QR code)
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+    const pr = doc.splitTextToSize(R.promo + R.appURL, tw), prh = pr.length * 9 * PT * 1.25;
+    y = pdfLinks(doc, R, m, y, PW, PH, QR_MAX_P1, prh + 6);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(40);
-    const pr = doc.splitTextToSize(R.promo + R.appURL, tw);
-    if (y + pr.length * 4.5 > PH - m) { doc.addPage(); y = m; }
-    doc.text(pr, PW / 2, y, { baseline: 'top', align: 'center' });
-    doc.link(m, y, tw, pr.length * 9 * PT * 1.25, { url: R.appURL });
-
-    /* ---- Page 3: the card data (JSON) ---- */
-    doc.addPage(); y = m;
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(20);
-    doc.text(R.jsonTitle, m, y, { baseline: 'top' }); y += 6;
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(60);
-    const jl = doc.splitTextToSize(R.jsonText, tw);
-    doc.text(jl, m, y, { baseline: 'top' }); y += jl.length * 8.5 * PT * 1.25 + 3;
-    // pretty JSON in two columns, flowing onto more pages if needed
-    doc.setFont('courier', 'normal'); doc.setFontSize(6); doc.setTextColor(30);
-    const colW = (tw - 6) / 2, lh = 2.5;
-    const lines = [];
-    for (const raw of R.prettyJSON.split('\n')) lines.push(...doc.splitTextToSize(raw, colW));
-    let col = 0, top = y, cy = y;
-    if (cy + lh > PH - m) { doc.addPage(); top = cy = m; }
-    for (const line of lines) {
-      if (cy + lh > PH - m) {
-        if (col === 0) { col = 1; cy = top; }
-        else { doc.addPage(); col = 0; top = cy = m; doc.setFont('courier', 'normal'); doc.setFontSize(6); doc.setTextColor(30); }
-      }
-      doc.text(line, m + col * (colW + 6), cy, { baseline: 'top' });
-      cy += lh;
-    }
+    if (y + prh > PH - m) { doc.addPage(); y = m; }
+    doc.text(pr, m, y, { baseline: 'top' });
+    doc.link(m, y, tw, prh, { url: R.appURL });
 
     /* ---- Last page: sheet of cards (front|back pairs) with cut marks ---- */
     doc.addPage();
@@ -1892,11 +1864,13 @@ async function buildReportHTML() {
     }
     for (let r = 0; r <= G.nr; r++) { const y = G.gy + r * H; sheet += hmark(G.gx - G.mg - G.ml, y) + hmark(G.gx + G.GW + G.mg, y); }
 
-    // page 1 QR size: whatever height is left below the cards and the link (estimate of the printed layout)
-    const TW = PW - 30, urlLines = Math.ceil(R.dataURL.length / Math.floor(TW / (0.6 * 7 * PT)));
-    const used1 = 16 + 8 + H + 12 + 12 + 8 + urlLines * 3.2 + 10;
+    // page 1 QR size: whatever height is left below the cards, the texts and the link (estimate of the printed layout)
+    const TW = PW - 30, lines = (t, pt) => Math.ceil(t.length / Math.floor(TW / (0.5 * pt * PT)));
+    const urlLines = Math.ceil(R.dataURL.length / Math.floor(TW / (0.6 * 7 * PT)));
+    const used1 = 16 + H + 12 + 8 + 3 + lines(R.p2Intro + R.appURL, 9) * 4 + 5
+      + lines(R.p2Privacy, 8.5) * 3.8 + 9 + urlLines * 3.2 + 4 + 4 + lines(R.promo + R.appURL, 9) * 4;
     const qs1 = Math.max(QR_MIN, Math.min(QR_MAX_P1, TW, PH - 30 - used1));
-    const links = qs => `<section class="links"><h2>${escHTML(R.linksTitle)}</h2><p class="expl">${escHTML(R.linkText)}</p>
+    const links = qs => `<section class="links">
 <p class="durl"><a href="${escHTML(R.dataURL)}">${escHTML(R.dataURL)}</a></p>
 ${R.jsonQR && !R.jsonQR.error ? `<div class="qrbig">${qrSVGString(R.jsonQR, qs)}</div>` : `<p class="err">${escHTML(R.qrTooLong)}</p>`}</section>`;
     const html = `<!DOCTYPE html>
@@ -1911,13 +1885,11 @@ body { margin: 0; background: #8a8f98; font-family: Helvetica, Arial, sans-serif
 .flow { width: ${PW}mm; min-height: ${PH}mm; padding: 15mm; }
 .newpage { break-before: page; }
 .sheet { width: ${PW}mm; height: ${PH}mm; position: relative; overflow: hidden; page: sheet; break-before: page; }
-h1 { font-size: 14pt; margin: 0 0 2mm; } h2 { font-size: 11pt; margin: 6mm 0 2mm; }
+h1 { font-size: 14pt; margin: 0 0 2mm; } h2 { font-size: 12pt; margin: 6mm 0 2mm; }
 .meta { font-size: 8pt; color: #5a5a5a; margin: 0 0 6mm; }
 .intro { font-size: 9pt; color: #282828; margin: 2mm 0 3mm; }
 .note2 { font-size: 8.5pt; color: #1e1e1e; background: #e8f4f8; border: .3mm solid #0a6c8f; border-radius: 1.5mm; padding: 2.5mm 4mm; margin: 0 0 2mm; }
-.promo { font-size: 9pt; color: #282828; text-align: center; margin: 4mm 0 0; word-break: break-all; } .promo a { color: #0a5a8c; }
-h2.first { margin-top: 0; }
-.expl { font-size: 8.5pt; color: #3c3c3c; margin: 0 0 2mm; }
+.promo { font-size: 9pt; color: #282828; text-align: left; margin: 4mm 0 0; word-break: break-all; } .promo a, .intro a { color: #0a5a8c; }
 .pair { display: flex; justify-content: center; margin-top: 8mm; }
 .cw { position: relative; display: flex; }
 .caps { display: flex; justify-content: center; font-size: 8pt; color: #3c3c3c; margin: 6mm 0 2mm; }
@@ -1929,7 +1901,6 @@ h2.first { margin-top: 0; }
 .durl { margin: 0 0 4mm; font: 7pt/1.2 Courier, monospace; word-break: break-all; } .durl a { color: #0a5a8c; }
 .qrbig { display: flex; justify-content: center; break-inside: avoid; }
 .err { font-size: 8pt; color: #962020; }
-pre { font: 6pt/2.5mm "Courier New", Courier, monospace; white-space: pre-wrap; word-break: break-all; columns: 2; column-gap: 6mm; margin: 3mm 0 0; }
 .note { position: absolute; left: 0; right: 0; bottom: 2mm; text-align: center; font-size: 6.5pt; color: #6e6e6e; }
 .bar { position: sticky; top: 0; z-index: 2; text-align: center; padding: 6px; background: #2b2f36; }
 .bar button { font: 14px system-ui, sans-serif; padding: 6px 14px; border-radius: 6px; border: 0; cursor: pointer; }
@@ -1943,19 +1914,11 @@ ${D.svg()}
 <p class="meta">${escHTML(R.meta)}</p>
 <div class="pair"><div class="cw">${c1}${c2}${two ? pairMarksHTML(W, H) : cropMarksHTML(W, H)}</div></div>
 <div class="caps">${R.sideLabels.map(t => `<span>${escHTML(t)}</span>`).join('')}</div>
-${links(qs1)}
-</div>
-<div class="page flow newpage">
-<h1>${escHTML(R.p2Title)}</h1>
-<p class="intro">${escHTML(R.p2Intro)}</p>
+<h2>${escHTML(R.p2Title)}</h2>
+<p class="intro">${escHTML(R.p2Intro)}<a href="${escHTML(R.appURL)}">${escHTML(R.appURL)}</a></p>
 <p class="note2">${escHTML(R.p2Privacy)}</p>
-${links(QR_MAX_P2)}
+${links(qs1)}
 <p class="promo">${escHTML(R.promo)}<a href="${escHTML(R.appURL)}">${escHTML(R.appURL)}</a></p>
-</div>
-<div class="page flow newpage">
-<h2 class="first">${escHTML(R.jsonTitle)}</h2>
-<p class="expl">${escHTML(R.jsonText)}</p>
-<pre>${escHTML(R.prettyJSON)}</pre>
 </div>
 <div class="page sheet">${sheet}<div class="note">${escHTML(R.sheetNote)}</div></div>
 </body></html>`;
