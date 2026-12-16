@@ -8,7 +8,6 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root {
   --bg: #f4f6fa; --panel: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #dde2ea;
@@ -365,8 +364,7 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 10p
     <div class="btns">
       <label class="ctl" title="Paper"><i class="fa-regular fa-file"></i>
         <select id="selPaper"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
-      <button class="btn primary" id="btnPDF" title="Generate PDF"><i class="fa-solid fa-file-pdf"></i> PDF</button>
-      <button class="btn primary" id="btnHTML" title="Export HTML (same content as the PDF)"><i class="fa-solid fa-file-code"></i> HTML</button>
+      <button class="btn primary" id="btnHTML" title="Export a printable HTML file"><i class="fa-solid fa-file-code"></i> HTML</button>
     </div>
   </section>
 
@@ -455,7 +453,6 @@ function toast(msg, ms = 3500) {
 function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
 /* ------------------------------------------------------------------ */
@@ -646,7 +643,7 @@ function qrSVG(qr, sizeMM) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Card layout (shared by HTML preview and PDF)                       */
+/* Card layout (shared by the preview and the HTML export)            */
 /* ------------------------------------------------------------------ */
 const mctx = document.createElement('canvas').getContext('2d');
 function textW(s, pt, bold) { // width in mm of text in Helvetica
@@ -1024,7 +1021,7 @@ const UI_TEXT = {
     summaryTitle: 'Summary',
     summary: 'The text inside contains all the information you provided in input. It can be saved for later reuse or editing; when you edit, paste or upload it, the forms update automatically.',
     printTitle: 'Print',
-    printText: 'Export a PDF or HTML file ready to print and cut. Page 1 contains your card (both sides), the link to your data and its QR code. Page 2 contains the link and its QR code again, with a note on your privacy: keep it, because it lets you edit the card later without re-entering the information from the beginning. Page 3 contains the data of the card (JSON). The last page contains a sheet of cards with cut marks (cut along the solid marks, fold along the dashed marks, glue).',
+    printText: 'Export a printable HTML file, or use Print to print it directly (from the print dialog you can also save it as PDF). Page 1 contains your card (both sides), the link to your data and its QR code, in the left half of the page: keep it, because it lets you edit the card later without re-entering the information. The last page contains a sheet of cards with cut marks (cut along the solid marks, fold along the dashed marks, glue).',
     side1Title: 'Side 1 (Front)',
     side2Title: 'Side 2 (Rear)',
     print2Off: 'Do not print side 2',
@@ -1054,7 +1051,7 @@ const UI_TEXT = {
     discLicence: 'This page is free software released under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.',
     shareMsgLabel: 'Your message (shown above the link)',
     shareMsgDefault: 'I\'ve created a QR Code Business Card for you. Use the link below to access or modify it. All the information is only encoded on the link and is automatically loaded on the web site once you click on it, no information is stored on the server.',
-    aboutText: '<p>A personal, non-commercial project by Mirko Cesarini. The code is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a> licence: the source code is this page itself.</p><ul><li><b>No data is collected.</b> Everything you type is processed in your browser and is never sent to a server. It is kept only in your browser’s local storage, so that you do not lose it; the “Clear all data” button deletes it.</li><li><b>No cookies, analytics or tracking</b> are used by this page.</li><li>The shared link and the printed QR codes contain your data: only the people you give them to can read it.</li><li>The page is hosted on GitHub Pages, whose servers log visitors’ IP addresses for security purposes. The libraries are loaded from the cdnjs network (Cloudflare), which also receives your IP address.</li></ul><p class="tm">QR Code is a registered trademark of DENSO WAVE INCORPORATED. Icons: Font Awesome Free (CC BY 4.0).</p>',
+    aboutText: '<p>A personal, non-commercial project by Mirko Cesarini. The code is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a> licence. Source code: <a href="https://github.com/QmLHS/qrbusinesscards" target="_blank" rel="noopener">github.com/QmLHS/qrbusinesscards</a>.</p><ul><li><b>No data is collected.</b> Everything you type is processed in your browser and is never sent to a server. It is kept only in your browser’s local storage, so that you do not lose it; the “Clear all data” button deletes it.</li><li><b>No cookies, analytics or tracking</b> are used by this page.</li><li>The shared link and the printed QR codes contain your data: only the people you give them to can read it.</li><li>The page is hosted on GitHub Pages, whose servers log visitors’ IP addresses for security purposes. The libraries are loaded from the cdnjs network (Cloudflare), which also receives your IP address.</li></ul><p class="tm">QR Code is a registered trademark of DENSO WAVE INCORPORATED. Icons: Font Awesome Free (CC BY 4.0).</p>',
     thanks: 'I\'d like to thank Dario Pescini for his suggestions and the other people of the QmLHS Lab for their valuable support.',
     dataSection: 'Data Section',
     colorSection: 'Color Section',
@@ -1089,7 +1086,7 @@ const UI_TEXT = {
     summaryTitle: 'Riepilogo',
     summary: 'Il testo contiene tutte le informazioni che hai inserito. Puoi salvarlo per riutilizzarlo o modificarlo in seguito; quando lo modifichi, incolli o carichi, i moduli si aggiornano automaticamente.',
     printTitle: 'Stampa',
-    printText: 'Esporta un file PDF o HTML pronto da stampare e ritagliare. La pagina 1 contiene il tuo biglietto (entrambi i lati), il link ai tuoi dati e il suo codice QR. La pagina 2 contiene di nuovo il link e il suo codice QR, con una nota sulla tua privacy: conservala, perché ti permette di modificare il biglietto in seguito senza reinserire le informazioni da capo. La pagina 3 contiene i dati del biglietto (JSON). L’ultima pagina contiene un foglio di biglietti con i segni di taglio (taglia lungo i segni continui, piega lungo quelli tratteggiati, incolla).',
+    printText: 'Esporta un file HTML stampabile, oppure usa Stampa per stamparlo direttamente (dalla finestra di stampa puoi anche salvarlo come PDF). La pagina 1 contiene il tuo biglietto (entrambi i lati), il link ai tuoi dati e il suo codice QR, nella metà sinistra della pagina: conservala, perché ti permette di modificare il biglietto in seguito senza reinserire le informazioni. L’ultima pagina contiene un foglio di biglietti con i segni di taglio (taglia lungo i segni continui, piega lungo quelli tratteggiati, incolla).',
     side1Title: 'Lato 1 (fronte)',
     side2Title: 'Lato 2 (retro)',
     print2Off: 'Non stampare il lato 2',
@@ -1119,7 +1116,7 @@ const UI_TEXT = {
     discLicence: 'Questa pagina è software libero rilasciato con la licenza <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.',
     shareMsgLabel: 'Il tuo messaggio (mostrato sopra il link)',
     shareMsgDefault: 'Ho creato per te un biglietto da visita con codice QR. Usa il link qui sotto per vederlo o modificarlo. Tutte le informazioni sono codificate solo nel link e vengono caricate automaticamente nel sito quando lo apri: nessuna informazione è conservata sul server.',
-    aboutText: '<p>Un progetto personale e non commerciale di Mirko Cesarini. Il codice è software libero con licenza <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>: il codice sorgente è questa pagina stessa.</p><ul><li><b>Nessun dato viene raccolto.</b> Tutto ciò che scrivi è elaborato nel tuo browser e non viene mai inviato a un server. È conservato solo nella memoria locale del tuo browser, per non perderlo; il pulsante “Cancella tutti i dati” lo elimina.</li><li>Questa pagina <b>non usa cookie, statistiche o tracciamento</b>.</li><li>Il link condiviso e i codici QR stampati contengono i tuoi dati: possono leggerli solo le persone a cui li dai.</li><li>La pagina è ospitata su GitHub Pages, i cui server registrano gli indirizzi IP dei visitatori per motivi di sicurezza. Le librerie sono caricate dalla rete cdnjs (Cloudflare), che riceve anch’essa il tuo indirizzo IP.</li></ul><p class="tm">QR Code è un marchio registrato di DENSO WAVE INCORPORATED. Icone: Font Awesome Free (CC BY 4.0).</p>',
+    aboutText: '<p>Un progetto personale e non commerciale di Mirko Cesarini. Il codice è software libero con licenza <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>. Codice sorgente: <a href="https://github.com/QmLHS/qrbusinesscards" target="_blank" rel="noopener">github.com/QmLHS/qrbusinesscards</a>.</p><ul><li><b>Nessun dato viene raccolto.</b> Tutto ciò che scrivi è elaborato nel tuo browser e non viene mai inviato a un server. È conservato solo nella memoria locale del tuo browser, per non perderlo; il pulsante “Cancella tutti i dati” lo elimina.</li><li>Questa pagina <b>non usa cookie, statistiche o tracciamento</b>.</li><li>Il link condiviso e i codici QR stampati contengono i tuoi dati: possono leggerli solo le persone a cui li dai.</li><li>La pagina è ospitata su GitHub Pages, i cui server registrano gli indirizzi IP dei visitatori per motivi di sicurezza. Le librerie sono caricate dalla rete cdnjs (Cloudflare), che riceve anch’essa il tuo indirizzo IP.</li></ul><p class="tm">QR Code è un marchio registrato di DENSO WAVE INCORPORATED. Icone: Font Awesome Free (CC BY 4.0).</p>',
     thanks: 'Desidero ringraziare Dario Pescini per i suoi suggerimenti e le altre persone del QmLHS Lab per il loro prezioso supporto.',
     dataSection: 'Sezione dati',
     colorSection: 'Sezione colori',
@@ -1154,7 +1151,7 @@ const UI_TEXT = {
     summaryTitle: 'Récapitulatif',
     summary: 'Ce texte contient toutes les informations saisies. Il peut être enregistré pour être réutilisé ou modifié plus tard ; quand vous le modifiez, le collez ou l’importez, les formulaires se mettent à jour automatiquement.',
     printTitle: 'Imprimer',
-    printText: 'Exportez un fichier PDF ou HTML prêt à imprimer et à découper. La page 1 contient votre carte (les deux faces), le lien vers vos données et son code QR. La page 2 contient à nouveau le lien et son code QR, avec une note sur votre vie privée : conservez-la, elle vous permet de modifier la carte plus tard sans ressaisir les informations depuis le début. La page 3 contient les données de la carte (JSON). La dernière page contient une planche de cartes avec traits de coupe (couper le long des traits pleins, plier le long des pointillés, coller).',
+    printText: 'Exportez un fichier HTML imprimable, ou utilisez Imprimer pour l’imprimer directement (depuis la fenêtre d’impression, vous pouvez aussi l’enregistrer en PDF). La page 1 contient votre carte (les deux faces), le lien vers vos données et son code QR, dans la moitié gauche de la page : conservez-la, elle vous permet de modifier la carte plus tard sans ressaisir les informations. La dernière page contient une planche de cartes avec traits de coupe (couper le long des traits pleins, plier le long des pointillés, coller).',
     side1Title: 'Face 1 (recto)',
     side2Title: 'Face 2 (verso)',
     print2Off: 'Ne pas imprimer la face 2',
@@ -1184,7 +1181,7 @@ const UI_TEXT = {
     discLicence: 'Cette page est un logiciel libre publié sous la licence <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.',
     shareMsgLabel: 'Votre message (affiché au-dessus du lien)',
     shareMsgDefault: 'J’ai créé pour vous une carte de visite avec code QR. Utilisez le lien ci-dessous pour la consulter ou la modifier. Toutes les informations sont codées uniquement dans le lien et sont chargées automatiquement sur le site lorsque vous cliquez dessus : aucune information n’est conservée sur le serveur.',
-    aboutText: '<p>Un projet personnel et non commercial de Mirko Cesarini. Le code est un logiciel libre sous licence <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a> : le code source est cette page elle-même.</p><ul><li><b>Aucune donnée n’est collectée.</b> Tout ce que vous saisissez est traité dans votre navigateur et n’est jamais envoyé à un serveur. Il est conservé uniquement dans le stockage local de votre navigateur, pour ne pas le perdre ; le bouton « Effacer toutes les données » le supprime.</li><li>Cette page <b>n’utilise ni cookies, ni statistiques, ni traçage</b>.</li><li>Le lien partagé et les codes QR imprimés contiennent vos données : seules les personnes à qui vous les donnez peuvent les lire.</li><li>La page est hébergée sur GitHub Pages, dont les serveurs enregistrent les adresses IP des visiteurs pour des raisons de sécurité. Les bibliothèques sont chargées depuis le réseau cdnjs (Cloudflare), qui reçoit aussi votre adresse IP.</li></ul><p class="tm">QR Code est une marque déposée de DENSO WAVE INCORPORATED. Icônes : Font Awesome Free (CC BY 4.0).</p>',
+    aboutText: '<p>Un projet personnel et non commercial de Mirko Cesarini. Le code est un logiciel libre sous licence <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>. Code source : <a href="https://github.com/QmLHS/qrbusinesscards" target="_blank" rel="noopener">github.com/QmLHS/qrbusinesscards</a>.</p><ul><li><b>Aucune donnée n’est collectée.</b> Tout ce que vous saisissez est traité dans votre navigateur et n’est jamais envoyé à un serveur. Il est conservé uniquement dans le stockage local de votre navigateur, pour ne pas le perdre ; le bouton « Effacer toutes les données » le supprime.</li><li>Cette page <b>n’utilise ni cookies, ni statistiques, ni traçage</b>.</li><li>Le lien partagé et les codes QR imprimés contiennent vos données : seules les personnes à qui vous les donnez peuvent les lire.</li><li>La page est hébergée sur GitHub Pages, dont les serveurs enregistrent les adresses IP des visiteurs pour des raisons de sécurité. Les bibliothèques sont chargées depuis le réseau cdnjs (Cloudflare), qui reçoit aussi votre adresse IP.</li></ul><p class="tm">QR Code est une marque déposée de DENSO WAVE INCORPORATED. Icônes : Font Awesome Free (CC BY 4.0).</p>',
     thanks: 'Je tiens à remercier Dario Pescini pour ses suggestions et les autres membres du QmLHS Lab pour leur précieux soutien.',
     dataSection: 'Section des données',
     colorSection: 'Section des couleurs',
@@ -1219,7 +1216,7 @@ const UI_TEXT = {
     summaryTitle: 'Resumen',
     summary: 'El texto contiene toda la información que has introducido. Puedes guardarlo para reutilizarlo o editarlo más adelante; al editarlo, pegarlo o cargarlo, los formularios se actualizan automáticamente.',
     printTitle: 'Imprimir',
-    printText: 'Exporta un archivo PDF o HTML listo para imprimir y recortar. La página 1 contiene tu tarjeta (ambas caras), el enlace a tus datos y su código QR. La página 2 contiene de nuevo el enlace y su código QR, con una nota sobre tu privacidad: consérvala, porque te permite editar la tarjeta más adelante sin volver a introducir la información desde el principio. La página 3 contiene los datos de la tarjeta (JSON). La última página contiene una hoja de tarjetas con marcas de corte (cortar por las marcas continuas, doblar por las discontinuas, pegar).',
+    printText: 'Exporta un archivo HTML imprimible, o usa Imprimir para imprimirlo directamente (desde el diálogo de impresión también puedes guardarlo como PDF). La página 1 contiene tu tarjeta (ambas caras), el enlace a tus datos y su código QR, en la mitad izquierda de la página: consérvala, porque te permite editar la tarjeta más adelante sin volver a introducir la información. La última página contiene una hoja de tarjetas con marcas de corte (cortar por las marcas continuas, doblar por las discontinuas, pegar).',
     side1Title: 'Cara 1 (anverso)',
     side2Title: 'Cara 2 (reverso)',
     print2Off: 'No imprimir la cara 2',
@@ -1249,7 +1246,7 @@ const UI_TEXT = {
     discLicence: 'Esta página es software libre publicado con la licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.',
     shareMsgLabel: 'Tu mensaje (se muestra encima del enlace)',
     shareMsgDefault: 'He creado para ti una tarjeta de visita con código QR. Usa el enlace de abajo para verla o modificarla. Toda la información está codificada solo en el enlace y se carga automáticamente en el sitio cuando haces clic en él: no se guarda ninguna información en el servidor.',
-    aboutText: '<p>Un proyecto personal y no comercial de Mirko Cesarini. El código es software libre con licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>: el código fuente es esta misma página.</p><ul><li><b>No se recoge ningún dato.</b> Todo lo que escribes se procesa en tu navegador y nunca se envía a un servidor. Solo se guarda en el almacenamiento local de tu navegador, para que no lo pierdas; el botón «Borrar todos los datos» lo elimina.</li><li>Esta página <b>no usa cookies, estadísticas ni seguimiento</b>.</li><li>El enlace compartido y los códigos QR impresos contienen tus datos: solo pueden leerlos las personas a las que se los des.</li><li>La página está alojada en GitHub Pages, cuyos servidores registran las direcciones IP de los visitantes por motivos de seguridad. Las bibliotecas se cargan desde la red cdnjs (Cloudflare), que también recibe tu dirección IP.</li></ul><p class="tm">QR Code es una marca registrada de DENSO WAVE INCORPORATED. Iconos: Font Awesome Free (CC BY 4.0).</p>',
+    aboutText: '<p>Un proyecto personal y no comercial de Mirko Cesarini. El código es software libre con licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>. Código fuente: <a href="https://github.com/QmLHS/qrbusinesscards" target="_blank" rel="noopener">github.com/QmLHS/qrbusinesscards</a>.</p><ul><li><b>No se recoge ningún dato.</b> Todo lo que escribes se procesa en tu navegador y nunca se envía a un servidor. Solo se guarda en el almacenamiento local de tu navegador, para que no lo pierdas; el botón «Borrar todos los datos» lo elimina.</li><li>Esta página <b>no usa cookies, estadísticas ni seguimiento</b>.</li><li>El enlace compartido y los códigos QR impresos contienen tus datos: solo pueden leerlos las personas a las que se los des.</li><li>La página está alojada en GitHub Pages, cuyos servidores registran las direcciones IP de los visitantes por motivos de seguridad. Las bibliotecas se cargan desde la red cdnjs (Cloudflare), que también recibe tu dirección IP.</li></ul><p class="tm">QR Code es una marca registrada de DENSO WAVE INCORPORATED. Iconos: Font Awesome Free (CC BY 4.0).</p>',
     thanks: 'Quiero agradecer a Dario Pescini sus sugerencias y a las demás personas del QmLHS Lab su valioso apoyo.',
     dataSection: 'Sección de datos',
     colorSection: 'Sección de colores',
@@ -1284,7 +1281,7 @@ const UI_TEXT = {
     summaryTitle: 'Zusammenfassung',
     summary: 'Der Text enthält alle eingegebenen Informationen. Er kann für eine spätere Wiederverwendung oder Bearbeitung gespeichert werden; wenn Sie ihn bearbeiten, einfügen oder hochladen, werden die Formulare automatisch aktualisiert.',
     printTitle: 'Drucken',
-    printText: 'Exportieren Sie eine druck- und schneidefertige PDF- oder HTML-Datei. Seite 1 enthält Ihre Karte (beide Seiten), den Link zu Ihren Daten und seinen QR-Code. Seite 2 enthält erneut den Link und seinen QR-Code mit einem Hinweis zu Ihrer Privatsphäre: Bewahren Sie sie auf, denn damit können Sie die Karte später bearbeiten, ohne die Informationen von vorne einzugeben. Seite 3 enthält die Kartendaten (JSON). Die letzte Seite enthält einen Bogen mit Karten und Schnittmarken (an den durchgezogenen Marken schneiden, an den gestrichelten falten, kleben).',
+    printText: 'Exportieren Sie eine druckbare HTML-Datei oder drucken Sie sie direkt mit Drucken (im Druckdialog können Sie sie auch als PDF speichern). Seite 1 enthält Ihre Karte (beide Seiten), den Link zu Ihren Daten und seinen QR-Code in der linken Hälfte der Seite: Bewahren Sie sie auf, denn damit können Sie die Karte später bearbeiten, ohne die Informationen neu einzugeben. Die letzte Seite enthält einen Bogen mit Karten und Schnittmarken (an den durchgezogenen Marken schneiden, an den gestrichelten falten, kleben).',
     side1Title: 'Seite 1 (Vorderseite)',
     side2Title: 'Seite 2 (Rückseite)',
     print2Off: 'Seite 2 nicht drucken',
@@ -1314,7 +1311,7 @@ const UI_TEXT = {
     discLicence: 'Diese Seite ist freie Software unter der <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.',
     shareMsgLabel: 'Ihre Nachricht (wird über dem Link angezeigt)',
     shareMsgDefault: 'Ich habe für Sie eine Visitenkarte mit QR-Code erstellt. Über den Link unten können Sie sie ansehen oder ändern. Alle Informationen sind nur im Link codiert und werden automatisch auf der Website geladen, sobald Sie darauf klicken: Auf dem Server werden keine Informationen gespeichert.',
-    aboutText: '<p>Ein persönliches, nicht kommerzielles Projekt von Mirko Cesarini. Der Code ist freie Software unter der <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>: Der Quellcode ist diese Seite selbst.</p><ul><li><b>Es werden keine Daten erhoben.</b> Alles, was Sie eingeben, wird in Ihrem Browser verarbeitet und nie an einen Server gesendet. Es wird nur im lokalen Speicher Ihres Browsers aufbewahrt, damit es nicht verloren geht; die Schaltfläche „Alle Daten löschen“ entfernt es.</li><li>Diese Seite verwendet <b>keine Cookies, keine Statistik und kein Tracking</b>.</li><li>Der geteilte Link und die gedruckten QR-Codes enthalten Ihre Daten: Nur die Personen, denen Sie sie geben, können sie lesen.</li><li>Die Seite wird auf GitHub Pages gehostet, dessen Server die IP-Adressen der Besucher aus Sicherheitsgründen protokollieren. Die Bibliotheken werden aus dem cdnjs-Netz (Cloudflare) geladen, das ebenfalls Ihre IP-Adresse erhält.</li></ul><p class="tm">QR Code ist eine eingetragene Marke der DENSO WAVE INCORPORATED. Icons: Font Awesome Free (CC BY 4.0).</p>',
+    aboutText: '<p>Ein persönliches, nicht kommerzielles Projekt von Mirko Cesarini. Der Code ist freie Software unter der <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>. Quellcode: <a href="https://github.com/QmLHS/qrbusinesscards" target="_blank" rel="noopener">github.com/QmLHS/qrbusinesscards</a>.</p><ul><li><b>Es werden keine Daten erhoben.</b> Alles, was Sie eingeben, wird in Ihrem Browser verarbeitet und nie an einen Server gesendet. Es wird nur im lokalen Speicher Ihres Browsers aufbewahrt, damit es nicht verloren geht; die Schaltfläche „Alle Daten löschen“ entfernt es.</li><li>Diese Seite verwendet <b>keine Cookies, keine Statistik und kein Tracking</b>.</li><li>Der geteilte Link und die gedruckten QR-Codes enthalten Ihre Daten: Nur die Personen, denen Sie sie geben, können sie lesen.</li><li>Die Seite wird auf GitHub Pages gehostet, dessen Server die IP-Adressen der Besucher aus Sicherheitsgründen protokollieren. Die Bibliotheken werden aus dem cdnjs-Netz (Cloudflare) geladen, das ebenfalls Ihre IP-Adresse erhält.</li></ul><p class="tm">QR Code ist eine eingetragene Marke der DENSO WAVE INCORPORATED. Icons: Font Awesome Free (CC BY 4.0).</p>',
     thanks: 'Ich danke Dario Pescini für seine Anregungen und den anderen Mitgliedern des QmLHS Lab für ihre wertvolle Unterstützung.',
     dataSection: 'Datenbereich',
     colorSection: 'Farbbereich',
@@ -1347,7 +1344,7 @@ function applyUILang() {
 /* JSON summary + sharing                                              */
 /* ------------------------------------------------------------------ */
 const ta = $('#json');
-// Summary JSON (textarea, download, PDF/HTML, data link, browser storage): every switch is assumed on, on both
+// Summary JSON (textarea, download, data link, browser storage): every switch is assumed on, on both
 // sides; "visibility" lists only the switches that are off. Colours appear only when set.
 function summaryState(src = state) {
   const c = JSON.parse(JSON.stringify(src));
@@ -1561,7 +1558,7 @@ function fileBase() {
 }
 
 /* ------------------------------------------------------------------ */
-/* PDF                                                                 */
+/* Images for the HTML export (icons as PNG, logos embedded if allowed) */
 /* ------------------------------------------------------------------ */
 const iconCache = {};
 async function iconPNG(cls, color) {
@@ -1580,7 +1577,7 @@ async function iconPNG(cls, color) {
   x.fillText(glyph, 64, 66);
   return (iconCache[key] = c.toDataURL('image/png'));
 }
-function loadForPDF(url) {
+function embedImage(url) {
   return new Promise(res => {
     const img = new Image();
     if (!url.startsWith('data:')) img.crossOrigin = 'anonymous';
@@ -1600,55 +1597,11 @@ async function prepareAssets(layouts) {
   const icons = {}, logos = {};
   for (const L of layouts) for (const it of L.items) {
     if (it.t === 'icon') icons[it.cls + '|' + it.color] = await iconPNG(it.cls, it.color);
-    if (it.t === 'img' && !(it.src in logos)) logos[it.src] = await loadForPDF(it.src);
+    if (it.t === 'img' && !(it.src in logos)) logos[it.src] = await embedImage(it.src);
   }
   return { icons, logos };
 }
-function drawCardPDF(doc, L, ox, oy, A) {
-  for (const it of L.items) {
-    const x = ox + it.x, y = oy + it.y;
-    if (it.t === 'rect') {
-      doc.setFillColor(...hexRGB(it.fill));
-      if (it.r) doc.roundedRect(x, y, it.w, it.h, it.r, it.r, 'F'); else doc.rect(x, y, it.w, it.h, 'F');
-    } else if (it.t === 'text') {
-      doc.setFont('helvetica', it.bold ? 'bold' : 'normal'); doc.setFontSize(it.pt); doc.setTextColor(...hexRGB(it.color));
-      doc.text(it.s, x, y, { baseline: 'top' });
-    } else if (it.t === 'icon') {
-      const png = A.icons[it.cls + '|' + it.color];
-      if (png) doc.addImage(png, 'PNG', x - it.s * 0.14, y - it.s * 0.14, it.s * 1.28, it.s * 1.28);
-    } else if (it.t === 'img') {
-      const png = A.logos[it.src];
-      if (png) doc.addImage(png, 'PNG', x, y, it.w, it.h);
-    } else if (it.t === 'qr') drawQRPDF(doc, it.qr, x, y, it.s);
-  }
-}
-function drawQRPDF(doc, qr, x, y, s) {
-  const c = s / qr.n; doc.setFillColor(0, 0, 0);
-  for (let r = 0; r < qr.n; r++) {
-    let c0 = -1;
-    for (let col = 0; col <= qr.n; col++) {
-      const dark = col < qr.n && qr.m[r][col];
-      if (dark && c0 < 0) c0 = col;
-      if (!dark && c0 >= 0) { doc.rect(x + c0 * c, y + r * c, (col - c0) * c + 0.01, c + 0.01, 'F'); c0 = -1; }
-    }
-  }
-}
-function cropMarks(doc, x, y, w, h) {
-  const g = 1, l = 4;
-  doc.setDrawColor(0); doc.setLineWidth(0.15);
-  for (const [cx, sx] of [[x, -1], [x + w, 1]]) for (const [cy, sy] of [[y, -1], [y + h, 1]]) {
-    doc.line(cx + sx * g, cy, cx + sx * (g + l), cy);
-    doc.line(cx, cy + sy * g, cx, cy + sy * (g + l));
-  }
-}
-function pairMarks(doc, x, y, W, H) { // cut marks at the outer corners, dashed fold marks outside the junction
-  cropMarks(doc, x, y, 2 * W, H);
-  const g = 1, l = 4;
-  doc.setLineDashPattern([1, 1], 0); doc.setDrawColor(110); doc.setLineWidth(0.2);
-  doc.line(x + W, y - g, x + W, y - g - l); doc.line(x + W, y + H + g, x + W, y + H + g + l);
-  doc.setLineDashPattern([], 0); doc.setDrawColor(0);
-}
-// Content shared by the PDF and the HTML export
+// Content of the HTML export / Print
 async function reportData() {
   const f1 = state.side_1.fields;
   const who = [f1.name, f1.family_name].filter(Boolean).join(' ');
@@ -1681,107 +1634,10 @@ function sheetGrid(PW, PH, W, H, two) {
 }
 const SHEET_ROWS = 3;
 const PAPER = { a4: [210, 297], letter: [215.9, 279.4] };
-const QR_MAX_P1 = 110, QR_MIN = 40; // mm: the link QR code is as large as the page allows
-
-// Data link block of the PDF: clickable link, large QR code centred. Returns the new y.
-function pdfLinks(doc, R, m, y, PW, PH, qsMax, reserve = 0) {
-  const tw = PW - 2 * m;
-  doc.setFont('courier', 'normal'); doc.setFontSize(7); doc.setTextColor(10, 90, 140);
-  const ul = doc.splitTextToSize(R.dataURL, tw), uh = ul.length * 7 * PT * 1.2;
-  doc.text(ul, m, y, { baseline: 'top' }); doc.link(m, y, tw, uh, { url: R.dataURL });
-  y += uh + 4;
-  const jq = R.jsonQR;
-  if (jq && !jq.error) {
-    let qs = Math.min(qsMax, PH - m - y - reserve, tw);
-    if (qs < QR_MIN) { doc.addPage(); y = m; qs = Math.min(qsMax, PH - 2 * m, tw); }
-    drawQRPDF(doc, jq, (PW - qs) / 2, y, qs);
-    y += qs + 6;
-  } else {
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(150, 30, 30);
-    const el2 = doc.splitTextToSize(R.qrTooLong, tw);
-    doc.text(el2, m, y, { baseline: 'top' }); y += el2.length * 4 + 4;
-  }
-  return y;
-}
-
-async function generatePDF() {
-  const btn = $('#btnPDF'); btn.disabled = true;
-  try {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: 'mm', format: state.settings.paper === 'a4' ? 'a4' : 'letter', orientation: 'portrait', compress: true });
-    const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
-    const R = await reportData(), two = R.two;
-    const L1 = layoutCard(1), L2 = two ? layoutCard(2) : null, W = L1.W, H = L1.H;
-    const A = await prepareAssets(two ? [L1, L2] : [L1]);
-    if (Object.values(A.logos).some(v => !v)) toast('The logo could not be embedded in the PDF (the image server does not allow it). Upload the logo file instead.', 6000);
-    const m = 15, tw = PW - 2 * m;
-    doc.setProperties({ title: R.title, creator: 'QR Code Business Card Maker' });
-
-    /* ---- Page 1: the card (both sides), the link and its QR code ---- */
-    let y = m;
-    doc.setTextColor(20); doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
-    doc.text(R.title, m, y, { baseline: 'top' }); y += 7;
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(90);
-    doc.text(R.meta, m, y, { baseline: 'top' });
-    y += 9;
-    const xL = (PW - (two ? 2 * W : W)) / 2;
-    drawCardPDF(doc, L1, xL, y, A);
-    if (two) { drawCardPDF(doc, L2, xL + W, y, A); pairMarks(doc, xL, y, W, H); } else cropMarks(doc, xL, y, W, H);
-    y += H + 7;
-    doc.setFontSize(8); doc.setTextColor(60);
-    R.sideLabels.forEach((t, i) => doc.text(t, xL + i * W + W / 2, y, { align: 'center', baseline: 'top' }));
-    y += 8;
-
-    /* ---- Same page: data to edit the card later: link and its QR code ---- */
-    doc.setTextColor(20); doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
-    doc.text(R.p2Title, m, y, { baseline: 'top' }); y += 6.5;
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(40);
-    const il = doc.splitTextToSize(R.p2Intro + R.appURL, tw), ilh = 9 * PT * 1.25;
-    doc.text(il, m, y, { baseline: 'top' });
-    doc.link(m, y + (il.length - 1) * ilh, tw, ilh, { url: R.appURL }); // the address ends the last line
-    y += il.length * ilh + 3;
-    // privacy note in a light frame
-    doc.setFontSize(8.5); doc.setTextColor(30);
-    const pl = doc.splitTextToSize(R.p2Privacy, tw - 8), ph = pl.length * 8.5 * PT * 1.25 + 5;
-    doc.setDrawColor(10, 108, 143); doc.setFillColor(232, 244, 248); doc.setLineWidth(0.3);
-    doc.roundedRect(m, y, tw, ph, 1.5, 1.5, 'FD');
-    doc.text(pl, m + 4, y + 2.5, { baseline: 'top' }); y += ph + 3;
-    // invitation to create new cards, with the address of the site (room reserved below the QR code)
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-    const pr = doc.splitTextToSize(R.promo + R.appURL, tw), prh = pr.length * 9 * PT * 1.25;
-    y = pdfLinks(doc, R, m, y, PW, PH, QR_MAX_P1, prh + 6);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(40);
-    if (y + prh > PH - m) { doc.addPage(); y = m; }
-    doc.text(pr, m, y, { baseline: 'top' });
-    doc.link(m, y, tw, prh, { url: R.appURL });
-
-    /* ---- Last page: sheet of cards (front|back pairs) with cut marks ---- */
-    doc.addPage();
-    const { nc, nr, pairW, GW, GH, gx, gy, mg, ml } = sheetGrid(PW, PH, W, H, two);
-    for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
-      drawCardPDF(doc, L1, gx + c * pairW, gy + r * H, A);
-      if (two) drawCardPDF(doc, L2, gx + c * pairW + W, gy + r * H, A);
-    }
-    doc.setLineWidth(0.2); doc.setDrawColor(0);
-    for (let c = 0; c <= nc; c++) { const x = gx + c * pairW; doc.line(x, gy - mg, x, gy - mg - ml); doc.line(x, gy + GH + mg, x, gy + GH + mg + ml); }
-    for (let r = 0; r <= nr; r++) { const yy = gy + r * H; doc.line(gx - mg, yy, gx - mg - ml, yy); doc.line(gx + GW + mg, yy, gx + GW + mg + ml, yy); }
-    if (two) {
-      doc.setLineDashPattern([1, 1], 0); doc.setDrawColor(140);
-      for (let c = 0; c < nc; c++) { const x = gx + c * pairW + W; doc.line(x, gy - mg, x, gy - mg - ml); doc.line(x, gy + GH + mg, x, gy + GH + mg + ml); }
-      doc.setLineDashPattern([], 0);
-    }
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor(110);
-    doc.text(R.sheetNote, PW / 2, PH - 4, { align: 'center' });
-
-    doc.save(fileBase() + '.pdf');
-  } catch (e) {
-    console.error(e); toast('PDF generation failed: ' + e.message, 6000);
-  } finally { btn.disabled = false; }
-}
-$('#btnPDF').addEventListener('click', generatePDF);
+const QR_MAX_P1 = 110, QR_MIN = 40, QR_FOLD = 5; // mm: the link QR code stays in the left half (clear of a vertical fold)
 
 /* ------------------------------------------------------------------ */
-/* HTML export: same content as the PDF, self-contained, printable    */
+/* HTML export: self-contained and printable (also used by Print)     */
 /* ------------------------------------------------------------------ */
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function qrPath(qr) { // horizontal runs of dark modules -> compact SVG path
@@ -1840,7 +1696,7 @@ function pairMarksHTML(W, H) {
     `<div class="mk" style="left:${W}mm;top:${-g - l}mm;height:${l}mm;border-left:.2mm dashed #6e6e6e"></div>` +
     `<div class="mk" style="left:${W}mm;top:${H + g}mm;height:${l}mm;border-left:.2mm dashed #6e6e6e"></div>`;
 }
-// Builds the printable report (same content as the PDF); used by the HTML download and the Print button
+// Builds the printable report; used by the HTML download and the Print button
 async function buildReportHTML() {
     const R = await reportData(), two = R.two;
     const L1 = layoutCard(1), L2 = two ? layoutCard(2) : null, W = L1.W, H = L1.H;
@@ -1869,7 +1725,8 @@ async function buildReportHTML() {
     const urlLines = Math.ceil(R.dataURL.length / Math.floor(TW / (0.6 * 7 * PT)));
     const used1 = 16 + H + 12 + 8 + 3 + lines(R.p2Intro + R.appURL, 9) * 4 + 5
       + lines(R.p2Privacy, 8.5) * 3.8 + 9 + urlLines * 3.2 + 4 + 4 + lines(R.promo + R.appURL, 9) * 4;
-    const qs1 = Math.max(QR_MIN, Math.min(QR_MAX_P1, TW, PH - 30 - used1));
+    // at most half the paper width minus the margin and QR_FOLD: a fold down the middle never crosses it
+    const qs1 = Math.max(QR_MIN, Math.min(QR_MAX_P1, PW / 2 - 15 - QR_FOLD, PH - 30 - used1));
     const links = qs => `<section class="links">
 <p class="durl"><a href="${escHTML(R.dataURL)}">${escHTML(R.dataURL)}</a></p>
 ${R.jsonQR && !R.jsonQR.error ? `<div class="qrbig">${qrSVGString(R.jsonQR, qs)}</div>` : `<p class="err">${escHTML(R.qrTooLong)}</p>`}</section>`;
@@ -1899,7 +1756,7 @@ h1 { font-size: 14pt; margin: 0 0 2mm; } h2 { font-size: 12pt; margin: 6mm 0 2mm
 .mk { position: absolute; width: 0; height: 0; }
 .abs { position: absolute; }
 .durl { margin: 0 0 4mm; font: 7pt/1.2 Courier, monospace; word-break: break-all; } .durl a { color: #0a5a8c; }
-.qrbig { display: flex; justify-content: center; break-inside: avoid; }
+.qrbig { display: flex; justify-content: flex-start; break-inside: avoid; }
 .err { font-size: 8pt; color: #962020; }
 .note { position: absolute; left: 0; right: 0; bottom: 2mm; text-align: center; font-size: 6.5pt; color: #6e6e6e; }
 .bar { position: sticky; top: 0; z-index: 2; text-align: center; padding: 6px; background: #2b2f36; }
